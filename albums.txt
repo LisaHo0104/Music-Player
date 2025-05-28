@@ -1,0 +1,45 @@
+4
+Midnights
+Taylor Swift
+midnights.jpg
+3
+Anti-Hero
+tracks/midnights/anti_hero.mp3
+You're On Your Own, Kid
+tracks/midnights/yoyok.mp3
+Midnight Rain
+tracks/midnights/rain.mp3
+1989
+Taylor Swift
+1989.jpg
+4
+Welcome to New York
+tracks/1989/wtny.ogg
+Blank Space
+tracks/1989/blank.ogg
+Style
+tracks/1989/style.ogg
+Shake It Off
+tracks/1989/shake.ogg
+Folklore
+Taylor Swift
+folklore.jpg
+3
+cardigan
+tracks/folklore/cardigan.ogg
+the last great american dynasty
+tracks/folklore/tlgad.ogg
+exile
+tracks/folklore/exile.ogg
+Speak Now
+Taylor Swift
+speaknow.jpg
+4
+Back to December
+tracks/speaknow/december.ogg
+Better Than Revenge
+tracks/speaknow/revenge.ogg
+Enchanted
+tracks/speaknow/enchanted.ogg
+Speak Now
+tracks/speaknow/title.ogg
