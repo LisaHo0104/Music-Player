@@ -59,6 +59,7 @@ def read_albums(filename)
 		music_file.close()   
 	return albums
 end
+
 def read_album(music_file)
 	album_title = music_file.gets.chomp
 	album_artist = music_file.gets.chomp
@@ -67,11 +68,13 @@ def read_album(music_file)
 	album = Album.new(album_title, album_artist, album_image, tracks)
 	return album
 end
+
 def read_track(music_file)
 	title = music_file.gets().chomp
 	location = music_file.gets().chomp
 	Track.new(title, location)
 end
+
 def read_tracks(music_file)
 	count = music_file.gets().to_i()
 	tracks = Array.new()
@@ -93,6 +96,7 @@ def read_images(albums)
 	end
 	return images
 end
+
 # ==================================================================================================================
 # Reads in an array of albums from a file and then prints all the albums in the
 # array to the terminal
@@ -116,6 +120,7 @@ def print_album(album)
   print ("    Artist: ")
 	puts(album.artist.to_s)
 end
+
 # ==================================================================================================================
 class MusicPlayerMain < Gosu::Window
 
@@ -132,6 +137,7 @@ class MusicPlayerMain < Gosu::Window
 		@selected_album = 0
 		@volume = 1.0
   		@current_track = nil
+  		@song = nil
 
   		# Put in your code here to load albums and tracks
 		@albums = read_albums('albums.txt')
@@ -142,7 +148,7 @@ class MusicPlayerMain < Gosu::Window
 
 # ==================================================================================================================
 # Draws the artwork on the screen for all the albums
-  def draw_albums
+def draw_albums
 	@album_font.draw("Your Music Library", 104, 60, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)
 		albums_display_row = 0
 		while albums_display_row < 2
@@ -173,28 +179,27 @@ class MusicPlayerMain < Gosu::Window
 
 # ==================================================================================================================
 def select_album(mouse_x, mouse_y)
-  album_row = 0
-  while (album_row < 2)
-    album_column = 0
-    while (album_column < 2)
-      i = (album_row * 2) + album_column
-
-      album_x_position = (album_column * 250) + 70
-      album_y_position = (album_row * 280) + 170
-
-      text_y_position = (album_row * 280) + 400
-
-      if area_clicked(album_x_position, album_y_position, album_x_position + 210, text_y_position + @description_font.height)
-        @selected_album = i
-        @ScreenDisplay = ScreenDisplay::TRACKS
+    album_row = 0
+    while (album_row < 2)
+      album_column = 0
+      while (album_column < 2)
+        i = (album_row * 2) + album_column
+  
+        album_x_position = (album_column * 250) + 70
+        album_y_position = (album_row * 280) + 170
+  
+        text_y_position = (album_row * 280) + 400
+  
+        if area_clicked(album_x_position, album_y_position, album_x_position + 210, text_y_position + @description_font.height)
+          @selected_album = i
+          @ScreenDisplay = ScreenDisplay::TRACKS
+        end
+  
+        album_column += 1
       end
-
-      album_column += 1
+      album_row += 1
     end
-    album_row += 1
   end
-end
-
 # ==================================================================================================================
 def draw_tracks(album)
 	album_x_position = 108
@@ -208,45 +213,61 @@ def draw_tracks(album)
 	artist = @albums[@selected_album].artist
 	@description_font.draw(artist, album_x_position, text_y_position + 35, ZOrder::UI, 1.0, 1.0, Gosu::Color::GRAY)
 
+	# Add a back button at top left
+	@description_font.draw("← Back to Albums", 20, 20, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)
 
+	# Draw tracks
 	i = 0
 	while i < album.tracks.length
 		track = album.tracks[i]
 		track_y_position = (i * 45) + 530
 
-	track_title = track.name
-	if area_clicked(album_x_position, track_y_position, album_x_position +  @description_font.text_width(track.name), track_y_position + @description_font.height)
-        @selected_track = i
-      end
+		# Highlight selected track
+		if i == @selected_track
+			@text = Gosu::Color.rgb(56, 161, 62)
+		elsif area_clicked(album_x_position, track_y_position, album_x_position + @description_font.text_width("[#{i + 1}] " + track.name), track_y_position + @description_font.height)
+			@text = Gosu::Color.rgb(100, 100, 255)  # Hover color
+		else
+			@text = Gosu::Color::WHITE
+		end
 
-	if i == @selected_track
-		@text = Gosu::Color.rgb(56, 161, 62)
-		select_track(mouse_x, mouse_y)
-	else
-		@text = Gosu::Color::WHITE
+		@description_font.draw("[#{i + 1}] " + track.name, album_x_position, track_y_position, ZOrder::UI, 1.0, 1.0, @text)
+		i += 1
 	end
 
-	@description_font.draw("[#{i + 1}] " + track.name, album_x_position, track_y_position, ZOrder::UI, 1.0, 1.0, @text)
-	i += 1
+	# Show currently playing track info (moved down to avoid overlap with back button)
+	if @current_track
+		@info_font.draw("Now Playing: #{@current_track.name}", 110, 700, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)
 	end
-
-
 end
+
 # ==================================================================================================================
 def select_track(mouse_x, mouse_y)
-        album = @albums[@selected_album]
-        i = 0
-        while i < album.tracks.length
-          track = album.tracks[i]
-          track_y_position = (i * 45) + 530
-          if area_clicked(108, track_y_position, 108 + @description_font.text_width(track.name), track_y_position + @description_font.height)
-            @selected_track = i
-      
-            # Stop current song if one is playing
-            playTrack(i, album)
-          end
-          i += 1
-        end
+	album = @albums[@selected_album]
+	album_x_position = 108
+	
+	# Check for back button click (now at top left)
+	if mouse_x >= 20 && mouse_x <= 20 + @description_font.text_width("← Back to Albums") &&
+	   mouse_y >= 20 && mouse_y <= 20 + @description_font.height
+		@ScreenDisplay = ScreenDisplay::ALBUMS
+		return
+	end
+	
+	# Check for track clicks
+	i = 0
+	while i < album.tracks.length
+		track = album.tracks[i]
+		track_y_position = (i * 45) + 530
+		track_width = @description_font.text_width("[#{i + 1}] " + track.name)
+		
+		if mouse_x >= album_x_position && mouse_x <= album_x_position + track_width &&
+		   mouse_y >= track_y_position && mouse_y <= track_y_position + @description_font.height
+			@selected_track = i
+			playTrack(i, album)
+			return  # Exit early once we find the clicked track
+		end
+		i += 1
+	end
 end
 
 # ==================================================================================================================
@@ -255,75 +276,76 @@ end
   def area_clicked(leftX, topY, rightX, bottomY)
     (mouse_y >= topY) and (mouse_y <= bottomY) and (mouse_x >= leftX) and (mouse_x <= rightX)
   end
-# ==================================================================================================================
 
+# ==================================================================================================================
   # Takes a String title and an Integer ypos
   # You may want to use the following:
   def display_track(title, ypos)
   	@track_font.draw(title, TrackLeftX, ypos, ZOrder::PLAYER, 1.0, 1.0, Gosu::Color::BLACK)
   end
 
-
   # Takes a track index and an Album and plays the Track from the Album
-
   def playTrack(i, album)
+    # Stop current song if one is playing
     if @song
       @song.stop
     end
     
     track = album.tracks[i]
     @current_track = track
+    
+    # Load and play the new track
     @song = Gosu::Song.new(track.location)
     @song.play(false)
+    
+    puts ("Now playing: #{track.name}")
   end
 
 # Draw a coloured background using TOP_COLOR and BOTTOM_COLOR
-
 	def draw_background
     Gosu.draw_quad(0, 0, TOP_COLOR, 600, 0, TOP_COLOR, 600, 800, BOTTOM_COLOR, 0, 800, BOTTOM_COLOR, ZOrder::BACKGROUND)
 	end
 
 # Not used? Everything depends on mouse actions.
-
 	def update
 	end
 
  # Draws the album images and the track list for the selected album
-
 	def draw
 		draw_background()
 
 		case @ScreenDisplay
 		when ScreenDisplay::ALBUMS
-		draw_albums()
+			draw_albums()
 		when ScreenDisplay::TRACKS
-		draw_tracks(@albums[@selected_album])
+			draw_tracks(@albums[@selected_album])
 		end
 		
-		@info_font.draw("mouse_x: #{mouse_x}", 20, 740, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)    
-    	@info_font.draw("mouse_y: #{mouse_y}", 20, 760, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)
+		# Debug info (you can remove these lines if not needed)
+		#@info_font.draw("mouse_x: #{mouse_x}", 20, 740, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)    
+    	#@info_font.draw("mouse_y: #{mouse_y}", 20, 760, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)
 	end
 
  	def needs_cursor?; true; end
 
-	# If the button area (rectangle) has been clicked on change the background color
-	# also store the mouse_x and mouse_y attributes that we 'inherit' from Gosu
-	# you will learn about inheritance in the OOP unit - for now just accept that
-	# these are available and filled with the latest x and y locations of the mouse click.
-
-def button_down(id)
-  case id
-  when Gosu::MsLeft
-    case @ScreenDisplay
-    when ScreenDisplay::ALBUMS
-      select_album(mouse_x, mouse_y)
-    when ScreenDisplay::TRACKS
-    	select_track(mouse_x, mouse_y)
-    end
-  end
-end
+	# Handle mouse clicks
+	def button_down(id)
+	  case id
+	  when Gosu::MsLeft
+	    case @ScreenDisplay
+	    when ScreenDisplay::ALBUMS
+	      select_album(mouse_x, mouse_y)
+	    when ScreenDisplay::TRACKS
+	    	select_track(mouse_x, mouse_y)
+	    end
+	  when Gosu::KbEscape
+	  	# Allow escape key to go back to albums view
+	  	if @ScreenDisplay == ScreenDisplay::TRACKS
+	  		@ScreenDisplay = ScreenDisplay::ALBUMS
+	  	end
+	  end
+	end
 end
 
 # Show is a method that loops through update and draw
-
 MusicPlayerMain.new.show if __FILE__ == $0
