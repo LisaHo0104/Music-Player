@@ -1,6 +1,6 @@
 require 'rubygems'
 require 'gosu'
-# ============================================================================================
+# ========================================================================================================================================================================================
 TOP_COLOR = Gosu::Color.new(0xFF3C3C3C)    
 BOTTOM_COLOR = Gosu::Color::BLACK
 
@@ -13,7 +13,7 @@ ALBUM_WIDTH = 280
 ALBUM_HEIGHT = 320
 COLUMNS = 3
 
-# ==================================================================================================================
+# ==============================================================================================================================================================================================================
 
 module Genre
   POP, CLASSIC, JAZZ, ROCK, VARIOUS = *1..5
@@ -26,7 +26,7 @@ module ScreenDisplay
 end
 
 
-# ==================================================================================================================
+# ==============================================================================================================================================================================================================
 # Put your record definitions here
 class Album
   attr_accessor :title, :artist, :image, :tracks
@@ -115,10 +115,10 @@ def display_all_albums(albums)
 end
 
 def print_album(album)
-  print ("Title: ")
-  puts(album.title.to_s)
-  print ("    Artist: ")
-	puts(album.artist.to_s)
+    print ("Title: ")
+    puts(album.title.to_s)
+    print ("    Artist: ")
+    puts(album.artist.to_s)
 end
 
 # ==================================================================================================================
@@ -202,18 +202,22 @@ def select_album(mouse_x, mouse_y)
   end
 # ==================================================================================================================
 def draw_tracks(album)
+    # Draw the slected album
 	album_x_position = 108
 	album_y_position = 50
 
+    # text position for album name
 	text_y_position = album_y_position + @images[@selected_album].height + 110
 
+    # Album image
 	@images[@selected_album].draw(album_x_position, album_y_position, ZOrder::UI, 1.3, 1.3)
 	@album_font.draw(album.title, album_x_position, text_y_position, ZOrder::UI, 0.7, 0.7, Gosu::Color::WHITE)
 
+    # print artist name of the album
 	artist = @albums[@selected_album].artist
 	@description_font.draw(artist, album_x_position, text_y_position + 35, ZOrder::UI, 1.0, 1.0, Gosu::Color::GRAY)
 
-	# Add a back button at top left
+	# back to albums at the top left of the screen
 	@description_font.draw("← Back to Albums", 20, 20, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)
 
 	# Draw tracks
@@ -226,16 +230,17 @@ def draw_tracks(album)
 		if i == @selected_track
 			@text = Gosu::Color.rgb(56, 161, 62)
 		elsif area_clicked(album_x_position, track_y_position, album_x_position + @description_font.text_width("[#{i + 1}] " + track.name), track_y_position + @description_font.height)
-			@text = Gosu::Color.rgb(100, 100, 255)  # Hover color
+			@text = Gosu::Color::BLUE  # when hoever the track the text turn blue
 		else
 			@text = Gosu::Color::WHITE
 		end
 
+        # print the tracks name
 		@description_font.draw("[#{i + 1}] " + track.name, album_x_position, track_y_position, ZOrder::UI, 1.0, 1.0, @text)
 		i += 1
 	end
 
-	# Show currently playing track info (moved down to avoid overlap with back button)
+	# Show now playing track
 	if @current_track
 		@info_font.draw("Now Playing: #{@current_track.name}", 110, 700, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)
 	end
@@ -246,14 +251,14 @@ def select_track(mouse_x, mouse_y)
 	album = @albums[@selected_album]
 	album_x_position = 108
 	
-	# Check for back button click (now at top left)
+	# Check when the back to album to be click
 	if mouse_x >= 20 && mouse_x <= 20 + @description_font.text_width("← Back to Albums") &&
 	   mouse_y >= 20 && mouse_y <= 20 + @description_font.height
 		@ScreenDisplay = ScreenDisplay::ALBUMS
 		return
 	end
 	
-	# Check for track clicks
+	# when the track is clicked
 	i = 0
 	while i < album.tracks.length
 		track = album.tracks[i]
@@ -264,7 +269,8 @@ def select_track(mouse_x, mouse_y)
 		   mouse_y >= track_y_position && mouse_y <= track_y_position + @description_font.height
 			@selected_track = i
 			playTrack(i, album)
-			return  # Exit early once we find the clicked track
+            # exit when the track is clicked
+			return  
 		end
 		i += 1
 	end
@@ -278,13 +284,8 @@ end
   end
 
 # ==================================================================================================================
-  # Takes a String title and an Integer ypos
-  # You may want to use the following:
-  def display_track(title, ypos)
-  	@track_font.draw(title, TrackLeftX, ypos, ZOrder::PLAYER, 1.0, 1.0, Gosu::Color::BLACK)
-  end
 
-  # Takes a track index and an Album and plays the Track from the Album
+  # Takes a track index and an album and plays the track from the album
   def playTrack(i, album)
     # Stop current song if one is playing
     if @song
@@ -303,11 +304,7 @@ end
 
 # Draw a coloured background using TOP_COLOR and BOTTOM_COLOR
 	def draw_background
-    Gosu.draw_quad(0, 0, TOP_COLOR, 600, 0, TOP_COLOR, 600, 800, BOTTOM_COLOR, 0, 800, BOTTOM_COLOR, ZOrder::BACKGROUND)
-	end
-
-# Not used? Everything depends on mouse actions.
-	def update
+        Gosu.draw_quad(0, 0, TOP_COLOR, 600, 0, TOP_COLOR, 600, 800, BOTTOM_COLOR, 0, 800, BOTTOM_COLOR, ZOrder::BACKGROUND)
 	end
 
  # Draws the album images and the track list for the selected album
@@ -326,7 +323,9 @@ end
     	#@info_font.draw("mouse_y: #{mouse_y}", 20, 760, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)
 	end
 
- 	def needs_cursor?; true; end
+ 	def needs_cursor?; 
+        true; 
+    end
 
 	# Handle mouse clicks
 	def button_down(id)
@@ -338,13 +337,8 @@ end
 	    when ScreenDisplay::TRACKS
 	    	select_track(mouse_x, mouse_y)
 	    end
-	  when Gosu::KbEscape
-	  	# Allow escape key to go back to albums view
-	  	if @ScreenDisplay == ScreenDisplay::TRACKS
-	  		@ScreenDisplay = ScreenDisplay::ALBUMS
-	  	end
-	  end
 	end
+end
 end
 
 # Show is a method that loops through update and draw
