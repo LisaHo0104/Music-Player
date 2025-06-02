@@ -43,3 +43,61 @@ Enchanted
 tracks/speaknow/enchanted.mp3
 Speak Now
 tracks/speaknow/title.mp3
+Lover
+Taylor Swift
+lover.jpg
+3
+Cruel Summer
+tracks/lover/cruel_summer.mp3
+Lover
+tracks/lover/lover.mp3
+The Man
+tracks/lover/the_man.mp3
+Red
+Taylor Swift
+red.jpg
+3
+All Too Well
+tracks/red/atw.mp3
+22
+tracks/red/22.mp3
+Red
+tracks/red/red.mp3
+Fearless
+Taylor Swift
+fearless.jpg
+3
+Love Story
+tracks/fearless/love_story.mp3
+You Belong With Me
+tracks/fearless/ybwm.mp3
+Fearless
+tracks/fearless/fearless.mp3
+evermore
+Taylor Swift
+evermore.jpg
+2
+willow
+tracks/evermore/willow.mp3
+champagne problems
+tracks/evermore/champagne.mp3
+reputation
+Taylor Swift
+reputation.jpg
+3
+Look What You Made Me Do
+tracks/reputation/lwymmd.mp3
+Delicate
+tracks/reputation/delicate.mp3
+Getaway Car
+tracks/reputation/getaway.mp3
+The Tortured Poets Department
+Taylor Swift
+ttpd.jpg
+3
+Fortnight
+tracks/ttpd/fortnight.mp3
+The Tortured Poets Department
+tracks/ttpd/ttpd.mp3
+So Long, London
+tracks/ttpd/sll.mp3
