@@ -9,9 +9,11 @@ module ZOrder
 end
 
 PADDING = 20
-ALBUM_WIDTH = 280
-ALBUM_HEIGHT = 320
-COLUMNS = 3 
+ALBUM_WIDTH = 220
+ALBUM_HEIGHT = 220
+COLUMNS = 2
+ROWS = 2
+ALBUMS_PER_PAGE = COLUMNS * ROWS
 
 # ==============================================================================================================================================================================================================
 
@@ -129,7 +131,7 @@ class MusicPlayerMain < Gosu::Window
 	    self.caption = "Music Player"
     	@album_font = Gosu::Font.new(50, bold: true)
 		@description_font = Gosu::Font.new(20, bold: true)
-		@credit_font = Gosu::Font.new(15)
+		@small_font = Gosu::Font.new(16)
 		@info_font = Gosu::Font.new(20)
 		@text = Gosu::Color::WHITE
 		@ScreenDisplay = 0
@@ -139,23 +141,58 @@ class MusicPlayerMain < Gosu::Window
   		@current_track = nil
   		@song = nil
 
-  		# Put in your code here to load albums and tracks
+		# Put in your code here to load albums and tracks
 		@albums = read_albums('albums.txt')
 		@images = read_images(@albums)
 		display_all_albums(@albums)
+
+		@current_page = 0
+  		@total_pages = 0
+		@total_pages = (@albums.length.to_f / ALBUMS_PER_PAGE).ceil
 		
 	end
 
 # ==================================================================================================================
+def current_page_albums
+  case @current_page
+  when 0 then @albums[0..3]
+  when 1 then @albums[4..7]
+  when 2 then @albums[8..11]
+  else []
+  end
+end
+
+# ==================================================================================================================
 # Draws the artwork on the screen for all the albums
 def draw_albums
+	nav_y = 730
 	@album_font.draw("Your Music Library", 104, 60, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)
+	
+	# Page indicator
+	page_info = "Page #{@current_page + 1} of #{@total_pages}"
+	@info_font.draw(page_info, 300 - (@info_font.text_width(page_info) / 2), nav_y, ZOrder::UI, 1.0, 1.0, Gosu::Color::GRAY)
+	
+	# Navigation buttons
+	
+	if @current_page > 0
+		@description_font.draw("← Previous Page", 50, nav_y, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)
+		@small_font.draw("(Left Arrow ← )", 50, nav_y + 25, ZOrder::UI, 1.0, 1.0, Gosu::Color::GRAY)
+	end
+	
+	if @current_page < @total_pages - 1
+		@description_font.draw("Next Page →", 550 - @description_font.text_width("Next Page →"), nav_y, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)
+		@small_font.draw("(Right Arrow)", 550 - @small_font.text_width("(Right Arrow →)"), nav_y + 25, ZOrder::UI, 1.0, 1.0, Gosu::Color::GRAY)
+	end
+	
+	current_page_albums = current_page_albums()
+
 		albums_display_row = 0
-		while albums_display_row < 2
+		album_index = 0
+		while albums_display_row < 2 && album_index < current_page_albums.length
 			albums_display_column = 0
-			while albums_display_column < 2
-				i = (albums_display_row * 2) + albums_display_column
-				album = @albums[i]
+			while albums_display_column < 2  && album_index < current_page_albums.length
+				album = current_page_albums[album_index]
+				
 				album_x_position = (albums_display_column * 250) + 70
 				album_y_position = (albums_display_row * 280) + 170
 
@@ -168,34 +205,51 @@ def draw_albums
 					@text = Gosu::Color::WHITE
 				end
 
-				@images[i].draw(album_x_position, album_y_position, ZOrder::UI, scale_x = 0.7, scale_y = 0.7)
+				global_album_index = (@current_page * ALBUMS_PER_PAGE) + album_index
+				if @images[global_album_index]
+					image = @images[global_album_index]
+					scale_x = ALBUM_WIDTH.to_f / image.width
+					scale_y = ALBUM_HEIGHT.to_f / image.height
+					image.draw(album_x_position, album_y_position, ZOrder::UI, scale_x, scale_y)
+				end
 				@description_font.draw(album.title, text_x_position - (@description_font.text_width(album.title) / 2), text_y_position, ZOrder::UI, 1.0, 1.0, @text)
 				
 				albums_display_column += 1
+				album_index += 1
 			end
 			albums_display_row += 1
 		end
+		# Show which albums are currently displayed
+	start_album = (@current_page * ALBUMS_PER_PAGE) + 1
+	end_album = [@current_page * ALBUMS_PER_PAGE + current_page_albums.length, @albums.length].min
+	@small_font.draw("Showing albums #{start_album}-#{end_album}", 313 - (@info_font.text_width("Showing albums #{start_album}-#{end_album}") / 2), nav_y + 20, ZOrder::UI, 1.0, 1.0, Gosu::Color::GRAY)
   end
 
 # ==================================================================================================================
 def select_album(mouse_x, mouse_y)
+
     album_row = 0
-    while (album_row < 2)
+	album_index = 0
+    while (album_row < 2) && album_index < current_page_albums.length
       album_column = 0
-      while (album_column < 2)
-        i = (album_row * 2) + album_column
+      while (album_column < 2) && album_index < current_page_albums.length
+        #i = (album_row * 2) + album_column
   
         album_x_position = (album_column * 250) + 70
         album_y_position = (album_row * 280) + 170
   
         text_y_position = (album_row * 280) + 400
   
-        if area_clicked(album_x_position, album_y_position, album_x_position + 210, text_y_position + @description_font.height)
-          @selected_album = i
-          @ScreenDisplay = ScreenDisplay::TRACKS
-        end
+		if area_clicked(album_x_position, album_y_position, album_x_position + 210, text_y_position + 50)
+			# Calculate the global album index
+			@selected_album = (@current_page * ALBUMS_PER_PAGE) + album_index
+			@ScreenDisplay = ScreenDisplay::TRACKS
+			puts("Selected album: #{@albums[@selected_album].title}")
+			return
+		end
   
         album_column += 1
+		album_index += 1
       end
       album_row += 1
     end
@@ -337,7 +391,31 @@ end
 	    when ScreenDisplay::TRACKS
 	    	select_track(mouse_x, mouse_y)
 	    end
-	end
+	when Gosu::KbLeft  # Left arrow for previous page
+		if @ScreenDisplay == ScreenDisplay::ALBUMS && @current_page > 0
+			@current_page -= 1
+			puts("Navigated to page #{@current_page + 1} (keyboard)")
+		end
+	when Gosu::KbRight  # Right arrow for next page
+		if @ScreenDisplay == ScreenDisplay::ALBUMS && @current_page < @total_pages - 1
+			@current_page += 1
+			puts("Navigated to page #{@current_page + 1} (keyboard)")
+		end
+	when Gosu::KbSpace  # Space to pause/resume
+		if @song
+			if @song.playing?
+				@song.pause
+				puts("Paused")
+			else
+				@song.play
+				puts("Resumed")
+			end
+		end
+	when Gosu::KbEscape  # Escape to go back to albums from tracks
+		if @ScreenDisplay == ScreenDisplay::TRACKS
+			@ScreenDisplay = ScreenDisplay::ALBUMS
+		end
+end
 end
 end
 
