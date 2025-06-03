@@ -1,4 +1,4 @@
-10
+12
 Midnights
 Taylor Swift
 midnights.jpg
@@ -101,3 +101,17 @@ The Tortured Poets Department
 tracks/ttpd/ttpd.mp3
 So Long, London
 tracks/ttpd/sll.mp3
+Let It Be
+The Beatles
+let_it_be.jpg
+2
+Let It Be
+tracks/let_it_be/let_it_be.mp3
+Yesterday
+tracks/let_it_be/yesterday.mp3
+Saturday Night Fever
+Bee Gees
+saturday_night_fever.jpg
+1
+How Deep Is Your Love
+tracks/snf/how_deep.mp3
