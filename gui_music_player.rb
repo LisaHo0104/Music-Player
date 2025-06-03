@@ -148,7 +148,7 @@ class MusicPlayerMain < Gosu::Window
 
 		@current_page = 0
   		@total_pages = 0
-		@total_pages = (@albums.length.to_f / ALBUMS_PER_PAGE).ceil
+		@total_pages = (@albums.length.to_i / ALBUMS_PER_PAGE)
 		
 	end
 
@@ -187,17 +187,17 @@ def draw_albums
 	current_page_albums = current_page_albums()
 
 		albums_display_row = 0
-		album_index = 0
-		while albums_display_row < 2 && album_index < current_page_albums.length
+		i = 0
+		while albums_display_row < 2 && i < current_page_albums.length
 			albums_display_column = 0
-			while albums_display_column < 2  && album_index < current_page_albums.length
-				album = current_page_albums[album_index]
+			while albums_display_column < 2  && i < current_page_albums.length
+				album = current_page_albums[i]
 				
 				album_x_position = (albums_display_column * 250) + 70
-				album_y_position = (albums_display_row * 280) + 170
+				album_y_position = (albums_display_row * 280) + 150
 
 				text_x_position = (albums_display_column * 250) + 182
-				text_y_position = (albums_display_row * 280) + 400
+				text_y_position = (albums_display_row * 280) + 380
 
 				if area_clicked(album_x_position, album_y_position, album_x_position + 210, @description_font.height + text_y_position)
 					@text = Gosu::Color.rgb(56, 161, 62)
@@ -205,7 +205,7 @@ def draw_albums
 					@text = Gosu::Color::WHITE
 				end
 
-				global_album_index = (@current_page * ALBUMS_PER_PAGE) + album_index
+				global_album_index = (@current_page * ALBUMS_PER_PAGE) + i
 				if @images[global_album_index]
 					image = @images[global_album_index]
 					scale_x = ALBUM_WIDTH.to_f / image.width
@@ -215,7 +215,7 @@ def draw_albums
 				@description_font.draw(album.title, text_x_position - (@description_font.text_width(album.title) / 2), text_y_position, ZOrder::UI, 1.0, 1.0, @text)
 				
 				albums_display_column += 1
-				album_index += 1
+				i += 1
 			end
 			albums_display_row += 1
 		end
@@ -229,27 +229,27 @@ def draw_albums
 def select_album(mouse_x, mouse_y)
 
     album_row = 0
-	album_index = 0
-    while (album_row < 2) && album_index < current_page_albums.length
+	i = 0
+    while (album_row < 2) && i < current_page_albums.length
       album_column = 0
-      while (album_column < 2) && album_index < current_page_albums.length
+      while (album_column < 2) && i < current_page_albums.length
         #i = (album_row * 2) + album_column
   
         album_x_position = (album_column * 250) + 70
-        album_y_position = (album_row * 280) + 170
+        album_y_position = (album_row * 280) + 150
   
-        text_y_position = (album_row * 280) + 400
+        text_y_position = (album_row * 280) + 380
   
 		if area_clicked(album_x_position, album_y_position, album_x_position + 210, text_y_position + 50)
 			# Calculate the global album index
-			@selected_album = (@current_page * ALBUMS_PER_PAGE) + album_index
+			@selected_album = (@current_page * ALBUMS_PER_PAGE) + i
 			@ScreenDisplay = ScreenDisplay::TRACKS
 			puts("Selected album: #{@albums[@selected_album].title}")
 			return
 		end
   
         album_column += 1
-		album_index += 1
+		i += 1
       end
       album_row += 1
     end
@@ -258,13 +258,16 @@ def select_album(mouse_x, mouse_y)
 def draw_tracks(album)
     # Draw the slected album
 	album_x_position = 108
-	album_y_position = 50
+	album_y_position = 80
 
     # text position for album name
-	text_y_position = album_y_position + @images[@selected_album].height + 110
+	text_y_position = 490
 
     # Album image
-	@images[@selected_album].draw(album_x_position, album_y_position, ZOrder::UI, 1.3, 1.3)
+	image = @images[@selected_album]
+	scale_x = (ALBUM_WIDTH.to_f / image.width)*1.7
+	scale_y = (ALBUM_HEIGHT.to_f / image.height)*1.7
+	image.draw(album_x_position, album_y_position, ZOrder::UI, scale_x, scale_y)
 	@album_font.draw(album.title, album_x_position, text_y_position, ZOrder::UI, 0.7, 0.7, Gosu::Color::WHITE)
 
     # print artist name of the album
@@ -278,7 +281,7 @@ def draw_tracks(album)
 	i = 0
 	while i < album.tracks.length
 		track = album.tracks[i]
-		track_y_position = (i * 45) + 530
+		track_y_position = (i * 45) + 560
 
 		# Highlight selected track
 		if i == @selected_track
@@ -374,7 +377,7 @@ end
 		
 		# Debug info (you can remove these lines if not needed)
 		#@info_font.draw("mouse_x: #{mouse_x}", 20, 740, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)    
-    	#@info_font.draw("mouse_y: #{mouse_y}", 20, 760, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)
+    	@info_font.draw("mouse_y: #{mouse_y}", 20, 760, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)
 	end
 
  	def needs_cursor?; 
@@ -394,21 +397,17 @@ end
 	when Gosu::KbLeft  # Left arrow for previous page
 		if @ScreenDisplay == ScreenDisplay::ALBUMS && @current_page > 0
 			@current_page -= 1
-			puts("Navigated to page #{@current_page + 1} (keyboard)")
 		end
 	when Gosu::KbRight  # Right arrow for next page
 		if @ScreenDisplay == ScreenDisplay::ALBUMS && @current_page < @total_pages - 1
 			@current_page += 1
-			puts("Navigated to page #{@current_page + 1} (keyboard)")
 		end
 	when Gosu::KbSpace  # Space to pause/resume
 		if @song
 			if @song.playing?
 				@song.pause
-				puts("Paused")
 			else
 				@song.play
-				puts("Resumed")
 			end
 		end
 	when Gosu::KbEscape  # Escape to go back to albums from tracks
