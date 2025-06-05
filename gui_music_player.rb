@@ -247,6 +247,18 @@ def select_album(mouse_x, mouse_y)
 			puts("Selected album: #{@albums[@selected_album].title}")
 			return
 		end
+
+		if mouse_x >= 550 - @description_font.text_width("Next Page →") && mouse_x <= (550 - @description_font.text_width("Next Page →")) + @description_font.text_width("Next Page →") &&
+			mouse_y >= 730 && mouse_y <= 730 + @description_font.height
+			@current_page += 1
+			 return
+		 end
+
+		 if mouse_x >= 50 && mouse_x <= 50 + @description_font.text_width("← Previous Page") &&
+			mouse_y >= 730 && mouse_y <= 730 + @description_font.height
+			@current_page -= 1
+			 return
+		 end
   
         album_column += 1
 		i += 1
