@@ -149,6 +149,13 @@ class MusicPlayerMain < Gosu::Window
 		@current_page = 0
   		@total_pages = 0
 		@total_pages = (@albums.length.to_i / ALBUMS_PER_PAGE)
+
+		@stop_button = Gosu::Image.new("buttons/stop.png")
+		#@play_button = Gosu::Image.new("buttons/play.png")
+		@next_button = Gosu::Image.new("buttons/next.png")
+		@previous_button = Gosu::Image.new("buttons/previous.png")
+
+
 		
 	end
 
@@ -273,7 +280,7 @@ def draw_tracks(album)
 	album_y_position = 80
 
     # text position for album name
-	text_y_position = 490
+	text_y_position = 530
 
     # Album image
 	image = @images[@selected_album]
@@ -289,11 +296,16 @@ def draw_tracks(album)
 	# back to albums at the top left of the screen
 	@description_font.draw("← Back to Albums", 20, 20, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)
 
+	@previous_button.draw(200 - @previous_button.width, 480, ZOrder::UI, 1.0, 1.0)
+	@next_button.draw(400, 480, ZOrder::UI, 1.0, 1.0)
+	@stop_button.draw(275, 480, ZOrder::UI, 0.15, 0.15)
+	#@play_button.draw(275, 480, ZOrder::UI, 0.15, 0.15)
+
 	# Draw tracks
 	i = 0
 	while i < album.tracks.length
 		track = album.tracks[i]
-		track_y_position = (i * 45) + 560
+		track_y_position = (i * 45) + 600
 
 		# Highlight selected track
 		if i == @selected_track
@@ -311,7 +323,7 @@ def draw_tracks(album)
 
 	# Show now playing track
 	if @current_track
-		@info_font.draw("Now Playing: #{@current_track.name}", 110, 700, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)
+		@info_font.draw("Now Playing: #{@current_track.name}", (600 - @info_font.text_width("Now Playing: #{@current_track.name}") * 0.5) / 2, 460, ZOrder::UI, 0.5, 0.5, Gosu::Color::WHITE)
 	end
 end
 
@@ -331,7 +343,7 @@ def select_track(mouse_x, mouse_y)
 	i = 0
 	while i < album.tracks.length
 		track = album.tracks[i]
-		track_y_position = (i * 45) + 530
+		track_y_position = (i * 45) + 600
 		track_width = @description_font.text_width("[#{i + 1}] " + track.name)
 		
 		if mouse_x >= album_x_position && mouse_x <= album_x_position + track_width &&
@@ -390,6 +402,7 @@ end
 		# Debug info (you can remove these lines if not needed)
 		#@info_font.draw("mouse_x: #{mouse_x}", 20, 740, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)    
     	@info_font.draw("mouse_y: #{mouse_y}", 20, 760, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)
+		
 	end
 
  	def needs_cursor?; 
