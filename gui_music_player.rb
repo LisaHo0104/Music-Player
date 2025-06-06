@@ -328,10 +328,14 @@ def draw_year_sorting_section(menu_x, start_y)
   
   
 	  # Show reset option
-	  @small_font.draw("3. Reset to Original Order", menu_x + 30, 414, ZOrder::UI, 1.0, 1.0, Gosu::Color::RED)
-	
+	  	if mouse_x >= menu_x + 30 && mouse_x <= menu_x + MENU_WIDTH - 20 &&
+			mouse_y >= 412 && mouse_y <= 412 + 155
+			@small_font.draw("3. Reset to Original Order", menu_x + 30, 412, ZOrder::UI, 1.0, 1.0, Gosu::Color.rgb(56, 161, 62))
+			else
+			@small_font.draw("3. Reset to Original Order", menu_x + 30, 412, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)
+		end
 	end
-  end
+end
 
 # ==================================================================================================================
 # Draws the artwork on the screen for all the albums
@@ -448,6 +452,7 @@ def select_album(mouse_x, mouse_y)
     end
 end
 
+# ==================================================================================================================
 def handle_menu_click(mouse_x, mouse_y)
   menu_x = MAIN_AREA_WIDTH
   y_offset = 170
@@ -498,7 +503,7 @@ def handle_menu_click(mouse_x, mouse_y)
     
     # Reset to Original Order option
     if mouse_x >= menu_x + 30 && mouse_x <= menu_x + MENU_WIDTH - 20 &&
-       mouse_y >= 414 && mouse_y <= 414 + 155
+       mouse_y >= 412 && mouse_y <= 412 + 155
       reset_to_original_order()
       puts("Reset to original album order")
       return
@@ -673,6 +678,7 @@ def select_track(mouse_x, mouse_y)
 	end
 end
 
+# ==================================================================================================================
 def add_track_to_playlist(track)
   # Add to the currently selected playlist
   if @selected_playlist < @playlists.length
@@ -680,9 +686,7 @@ def add_track_to_playlist(track)
     puts("Added '#{track.name}' to playlist '#{@playlists[@selected_playlist].name}'")
   end
 end
-
-
-
+# ==================================================================================================================
 
 def select_playlist_track(mouse_x, mouse_y)
   playlist = @playlists[@selected_playlist]
@@ -707,6 +711,8 @@ def select_playlist_track(mouse_x, mouse_y)
     end
   end
 end
+
+# ==================================================================================================================
 
 def play_playlist_track(i, playlist)
   if @song
