@@ -199,6 +199,10 @@ class MusicPlayerMain < Gosu::Window
 	end
 
 # ==================================================================================================================
+# !!!!!!!!!!!!!!!!!!!!!!! ALBUMS !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+# ==================================================================================================================
+	
+# ==================================================================================================================
 def current_page_albums
 	case @current_page
 	when 0 then @albums[0..3]
@@ -207,245 +211,6 @@ def current_page_albums
 	end
 end
 
-# ==================================================================================================================
-def draw_right_menu
-  # Draw menu background
-  menu_x = MAIN_AREA_WIDTH
-  Gosu.draw_quad(
-    menu_x, 0, Gosu::Color.new(0xFF2A2A2A),
-    TOTAL_WIDTH, 0, Gosu::Color.new(0xFF2A2A2A),
-    TOTAL_WIDTH, 800, Gosu::Color.new(0xFF1A1A1A),
-    menu_x, 800, Gosu::Color.new(0xFF1A1A1A),
-    ZOrder::BACKGROUND
-  )
-  
-  # Draw menu separator line
-  Gosu.draw_line(menu_x, 0, Gosu::Color::GRAY, menu_x, 800, Gosu::Color::GRAY, ZOrder::UI)
-  Gosu.draw_line(menu_x, 150, Gosu::Color::GRAY, 850, 150, Gosu::Color::GRAY, ZOrder::UI)
-  Gosu.draw_line(menu_x, 200, Gosu::Color::GRAY, 850, 200, Gosu::Color::GRAY, ZOrder::UI)
-  Gosu.draw_line(menu_x, 250, Gosu::Color::GRAY, 850, 250, Gosu::Color::GRAY, ZOrder::UI)
-  Gosu.draw_line(menu_x, 300, Gosu::Color::GRAY, 850, 300, Gosu::Color::GRAY, ZOrder::UI)
-  
-  # Menu title
-  @album_font.draw("Menu", menu_x + 70, 60, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)
-  
-  # Menu options
-  menu_options = [
-    "All Albums",
-    "Playlists", 
-    "Sort by Year"
-  ]
-  
-  y_offset = 170
-  index = 0
-  
-  while index < menu_options.length
-	option = menu_options[index]
-  
-	# Replace ternary with if/else for color
-	color = nil
-	if @selected_menu_option == index
-	  color = Gosu::Color.rgb(56, 161, 62)
-	else
-	  color = Gosu::Color::WHITE
-	end
-  
-	@menu_font.draw(option, menu_x + 20, y_offset + (index * 50), ZOrder::UI, 1.0, 1.0, color)
-  
-	index += 1
-  end
-  
-  
-  # Show playlist details if playlists option is selected
-  if @selected_menu_option == MenuOption::PLAYLISTS
-    draw_playlist_section(menu_x, y_offset + 140)
-  end
-  
-  # Show year sorting info if sort by year is selected
-  if @selected_menu_option == MenuOption::SORT_BY_YEAR
-    draw_year_sorting_section(menu_x, y_offset + 140)
-  end
-end
-
-# ==================================================================================================================
-
-def draw_playlist_section(menu_x, start_y)
-  @description_font.draw("Your Playlists:", menu_x + 30, 340, ZOrder::UI, 1.0, 1.0, Gosu::Color::rgb(230, 240, 245))
-  Gosu.draw_quad(
-    menu_x + 10, 320, Gosu::Color::GRAY,
-    TOTAL_WIDTH - 10, 320, Gosu::Color::GRAY,
-    TOTAL_WIDTH - 10, 470, Gosu::Color::GRAY,
-    menu_x + 10, 470, Gosu::Color::GRAY,
-    ZOrder::BACKGROUND
-  )
-
-  Gosu.draw_quad(
-    menu_x + 15, 325, Gosu::Color::BLACK,
-    TOTAL_WIDTH - 15, 325, Gosu::Color::BLACK,
-    TOTAL_WIDTH - 15, 465, Gosu::Color::BLACK,
-    menu_x + 15, 465, Gosu::Color::BLACK,
-    ZOrder::BACKGROUND
-  )
-
-  @playlists.each_with_index do |playlist, index|
-    y_pos = 370 + (index * 30)
-    color = (index == @selected_playlist) ? Gosu::Color.rgb(56, 161, 62) : Gosu::Color::WHITE
-    @small_font.draw("[#{index + 1}] " + " #{playlist.name} (#{playlist.tracks.length} tracks)", 
-                     menu_x + 30, y_pos, ZOrder::UI, 1.0, 1.0, color)
-
-					 
-  end
-end
-# ==================================================================================================================
-def sort_albums_by_year(sort_option)
-	case sort_option
-	when SortOption::LATEST_TO_OLDEST
-	  @albums = @albums.sort_by { |album| -album.year }  # Negative for descending order
-	when SortOption::OLDEST_TO_LATEST
-	  @albums = @albums.sort_by { |album| album.year }   # Positive for ascending order
-	end
-	
-	@total_pages = (@albums.length.to_f / ALBUMS_PER_PAGE).ceil
-	@current_page = 0  # Reset to first page when sorting
-	@sort_by_year = true
-  end
-  
-  def reset_to_original_order
-	@albums = @original_albums.dup
-	@total_pages = (@albums.length.to_f / ALBUMS_PER_PAGE).ceil
-	@current_page = 0
-	@sort_by_year = false
-	@show_sort_options = false
-  end
-  
-# ==================================================================================================================
-def draw_year_sorting_section(menu_x, start_y)
-	if @show_sort_options
-	  # Show sort options title
-	  @description_font.draw("Sort Options:", menu_x + 30, 340, ZOrder::UI, 1.0, 1.0, Gosu::Color::rgb(230, 240, 245))
-  
-	  sort_options = [
-		"Latest to Oldest",
-		"Oldest to Latest",
-	  ]
-  
-	  i = 0
-	  while i < sort_options.length
-		y_pos = 370 + (i * 30)
-		
-		color = Gosu::Color::WHITE
-
-		if i == @selected_sort_option
-			color = Gosu::Color.rgb(56, 161, 62)
-		else
-			color = Gosu::Color::WHITE
-		end
-  
-		@small_font.draw("[#{i + 1}] #{sort_options[i]}", menu_x + 30, y_pos, ZOrder::UI, 1.0, 1.0, color)
-		i += 1
-	  end
-  
-  
-	  # Show reset option
-	  	if mouse_x >= menu_x + 30 && mouse_x <= menu_x + MENU_WIDTH - 20 &&
-			mouse_y >= 412 && mouse_y <= 412 + 155
-			@small_font.draw("[3] Reset to Original Order", menu_x + 30, 430, ZOrder::UI, 1.0, 1.0, Gosu::Color.rgb(56, 161, 62))
-			else
-			@small_font.draw("[3] Reset to Original Order", menu_x + 30, 430, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)
-		end
-
-		Gosu.draw_quad(
-			menu_x + 10, 320, Gosu::Color::GRAY,
-			TOTAL_WIDTH - 10, 320, Gosu::Color::GRAY,
-			TOTAL_WIDTH - 10, 470, Gosu::Color::GRAY,
-			menu_x + 10, 470, Gosu::Color::GRAY,
-			ZOrder::BACKGROUND
-		  )
-		
-		  Gosu.draw_quad(
-			menu_x + 15, 325, Gosu::Color::BLACK,
-			TOTAL_WIDTH - 15, 325, Gosu::Color::BLACK,
-			TOTAL_WIDTH - 15, 465, Gosu::Color::BLACK,
-			menu_x + 15, 465, Gosu::Color::BLACK,
-			ZOrder::BACKGROUND
-		  )
-	end
-end
-
-# ==================================================================================================================
-def handle_menu_click(mouse_x, mouse_y)
-	menu_x = MAIN_AREA_WIDTH
-	y_offset = 170
-	
-	# Check menu option clicks
-	menu_x = MAIN_AREA_WIDTH
-	y_offset = 170
-	
-	i = 0
-	while i < 3
-	  option_y = y_offset + (i * 50)
-	  if mouse_x >= menu_x + 20 && mouse_x <= menu_x + MENU_WIDTH - 20 &&
-		 mouse_y >= option_y && mouse_y <= option_y + 30
-		@selected_menu_option = i
-  
-		# Handle sort by year option
-		if i == MenuOption::SORT_BY_YEAR
-		  @show_sort_options = !@show_sort_options
-		else
-		  @show_sort_options = false
-		end
-		return
-	  end
-	  i += 1
-	end
-	
-	# Handle sort option clicks (when sort options are shown)
-	if @selected_menu_option == MenuOption::SORT_BY_YEAR && @show_sort_options
-	  sort_start_y = 370
-	  
-	  # Latest to Oldest option
-	  if mouse_x >= menu_x + 30 && mouse_x <= menu_x + MENU_WIDTH - 20 &&
-		 mouse_y >= sort_start_y && mouse_y <= sort_start_y + 25
-		@selected_sort_option = SortOption::LATEST_TO_OLDEST
-		sort_albums_by_year(@selected_sort_option)
-		puts("Sorting albums: Latest to Oldest")
-		return
-	  end
-	  
-	  # Oldest to Latest option
-	  if mouse_x >= menu_x + 30 && mouse_x <= menu_x + MENU_WIDTH - 20 &&
-		 mouse_y >= sort_start_y + 30 && mouse_y <= sort_start_y + 55
-		@selected_sort_option = SortOption::OLDEST_TO_LATEST
-		sort_albums_by_year(@selected_sort_option)
-		puts("Sorting albums: Oldest to Latest")
-		return
-	  end
-	  
-	  # Reset to Original Order option
-	  if mouse_x >= menu_x + 30 && mouse_x <= menu_x + MENU_WIDTH - 20 &&
-		 mouse_y >= 412 && mouse_y <= 412 + 155
-		reset_to_original_order()
-		puts("Reset to original album order")
-		return
-	  end
-	end
-	
-	# Handle playlist clicks
-	if @selected_menu_option == MenuOption::PLAYLISTS
-	  playlist_start_y = 370
-	  @playlists.each_with_index do |playlist, index|
-		playlist_y = playlist_start_y + (index * 30)
-		if mouse_x >= menu_x + 30 && mouse_x <= menu_x + MENU_WIDTH - 20 &&
-		   mouse_y >= playlist_y && mouse_y <= playlist_y + 25
-		  @selected_playlist = index
-		  @ScreenDisplay = ScreenDisplay::PLAYLIST_TRACKS  # Switch to playlist view
-		  puts("Selected playlist: #{playlist.name}")
-		  return
-		end
-	  end
-	end
-  end
-    
 # ==================================================================================================================
 # Draws the artwork on the screen for all the albums
 def draw_albums
@@ -561,7 +326,11 @@ def select_album(mouse_x, mouse_y)
     end
 end
 
+
 # ==================================================================================================================
+# !!!!!!!!!!!!!!!!!!!!!!! TRACKS !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+# ==================================================================================================================
+
 def draw_tracks(album)
     # Draw the selected album
 	album_x_position = 108
@@ -634,69 +403,6 @@ def draw_tracks(album)
 	end
 end
 
-# ==================================================================================================================
-# NEW METHOD: Draw playlist tracks
-def draw_playlist_tracks(playlist)
-	# Draw playlist header
-	@album_font.draw(playlist.name, 108, 80, ZOrder::UI, 0.8, 0.8, Gosu::Color::WHITE)
-	
-	# Show track count
-	track_count = "#{playlist.tracks.length} tracks"
-	@description_font.draw(track_count, 108, 130, ZOrder::UI, 1.0, 1.0, Gosu::Color::GRAY)
-	
-	# Back to albums button
-	@description_font.draw("← Back to Albums", 20, 20, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)
-	
-	# Media controls
-	@previous_button.draw(200 - @previous_button.width, 480, ZOrder::UI, 1.0, 1.0)
-	@next_button.draw(400, 480, ZOrder::UI, 1.0, 1.0)
-  
-	if @song
-	  if @song.playing?
-		@stop_button.draw(275, 480, ZOrder::UI, 0.15, 0.15)
-	  else
-		@play_button.draw(276, 480, ZOrder::UI, 1.0, 1.0)
-	  end
-	else
-	  @play_button.draw(276, 480, ZOrder::UI, 1.0, 1.0)
-	end
-	
-	# Show now playing track
-	if @current_track
-	  @info_font.draw("Now Playing: #{@current_track.name}", (MAIN_AREA_WIDTH - @info_font.text_width("Now Playing: #{@current_track.name}")) / 2, 460, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)
-	end
-	
-	# Draw tracks
-	i = 0
-	while i < playlist.tracks.length
-	  track = playlist.tracks[i]
-	  track_y_position = (i * 45) + 180
-	  
-	  # Highlight selected track
-	  if i == @selected_track
-		@text = Gosu::Color.rgb(56, 161, 62)
-	  elsif area_clicked(108, track_y_position, 108 + @description_font.text_width("[#{i + 1}] " + track.name), track_y_position + @description_font.height)
-		@text = Gosu::Color::BLUE
-	  else
-		@text = Gosu::Color::WHITE
-	  end
-	  
-	  # Draw track name
-	  @description_font.draw("[#{i + 1}] " + track.name, 108, track_y_position, ZOrder::UI, 1.0, 1.0, @text)
-	  
-	  # Add remove button for playlist tracks
-	  minus_x = 108 + @description_font.text_width("[#{i + 1}] " + track.name) + 10
-	  @small_font.draw("[-]", minus_x, track_y_position + 2, ZOrder::UI, 1.0, 1.0, Gosu::Color.rgb(255, 100, 100))
-	  
-	  i += 1
-	end
-	
-	# Show empty playlist message if no tracks
-	if playlist.tracks.length == 0
-	  @description_font.draw("This playlist is empty.", 108, 200, ZOrder::UI, 1.0, 1.0, Gosu::Color::GRAY)
-	  @small_font.draw("Add tracks from albums using the [+] button", 108, 230, ZOrder::UI, 1.0, 1.0, Gosu::Color::GRAY)
-	end
-  end
 # ==================================================================================================================
 def select_track(mouse_x, mouse_y)
 	# Check if click is in the menu area
@@ -778,13 +484,247 @@ def select_track(mouse_x, mouse_y)
 end
 
 # ==================================================================================================================
-def add_track_to_playlist(track)
-  # Add to the currently selected playlist
-  if @selected_playlist < @playlists.length
-    @playlists[@selected_playlist].add_track(track)
-    puts("Added '#{track.name}' to playlist '#{@playlists[@selected_playlist].name}'")
+# !!!!!!!!!!!!!!!!!!!!!!! MENU !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+# ==================================================================================================================
+
+def draw_right_menu
+  # Draw menu background
+  menu_x = MAIN_AREA_WIDTH
+  Gosu.draw_quad(
+    menu_x, 0, Gosu::Color.new(0xFF2A2A2A),
+    TOTAL_WIDTH, 0, Gosu::Color.new(0xFF2A2A2A),
+    TOTAL_WIDTH, 800, Gosu::Color.new(0xFF1A1A1A),
+    menu_x, 800, Gosu::Color.new(0xFF1A1A1A),
+    ZOrder::BACKGROUND
+  )
+  
+  # Draw menu separator line
+  Gosu.draw_line(menu_x, 0, Gosu::Color::GRAY, menu_x, 800, Gosu::Color::GRAY, ZOrder::UI)
+  Gosu.draw_line(menu_x, 150, Gosu::Color::GRAY, 850, 150, Gosu::Color::GRAY, ZOrder::UI)
+  Gosu.draw_line(menu_x, 200, Gosu::Color::GRAY, 850, 200, Gosu::Color::GRAY, ZOrder::UI)
+  Gosu.draw_line(menu_x, 250, Gosu::Color::GRAY, 850, 250, Gosu::Color::GRAY, ZOrder::UI)
+  Gosu.draw_line(menu_x, 300, Gosu::Color::GRAY, 850, 300, Gosu::Color::GRAY, ZOrder::UI)
+  
+  # Menu title
+  @album_font.draw("Menu", menu_x + 70, 60, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)
+  
+  # Menu options
+  menu_options = [
+    "All Albums",
+    "Playlists", 
+    "Sort by Year"
+  ]
+  
+  y_offset = 170
+  index = 0
+  
+  while index < menu_options.length
+	option = menu_options[index]
+  
+	# Replace ternary with if/else for color
+	color = nil
+	if @selected_menu_option == index
+	  color = Gosu::Color.rgb(56, 161, 62)
+	else
+	  color = Gosu::Color::WHITE
+	end
+  
+	@menu_font.draw(option, menu_x + 20, y_offset + (index * 50), ZOrder::UI, 1.0, 1.0, color)
+  
+	index += 1
+  end
+  
+  
+  # Show playlist details if playlists option is selected
+  if @selected_menu_option == MenuOption::PLAYLISTS
+    draw_playlist_section(menu_x, y_offset + 140)
+  end
+  
+  # Show year sorting info if sort by year is selected
+  if @selected_menu_option == MenuOption::SORT_BY_YEAR
+    draw_year_sorting_section(menu_x, y_offset + 140)
   end
 end
+
+# ==================================================================================================================
+
+def handle_menu_click(mouse_x, mouse_y)
+	menu_x = MAIN_AREA_WIDTH
+	y_offset = 170
+	
+	# Check menu option clicks
+	menu_x = MAIN_AREA_WIDTH
+	y_offset = 170
+	
+	i = 0
+	while i < 3
+	  option_y = y_offset + (i * 50)
+	  if mouse_x >= menu_x + 20 && mouse_x <= menu_x + MENU_WIDTH - 20 &&
+		 mouse_y >= option_y && mouse_y <= option_y + 30
+		@selected_menu_option = i
+  
+		# Handle sort by year option
+		if i == MenuOption::SORT_BY_YEAR
+		  @show_sort_options = !@show_sort_options
+		else
+		  @show_sort_options = false
+		end
+		return
+	  end
+	  i += 1
+	end
+	
+	# Handle sort option clicks (when sort options are shown)
+	if @selected_menu_option == MenuOption::SORT_BY_YEAR && @show_sort_options
+	  sort_start_y = 370
+	  
+	  # Latest to Oldest option
+	  if mouse_x >= menu_x + 30 && mouse_x <= menu_x + MENU_WIDTH - 20 &&
+		 mouse_y >= sort_start_y && mouse_y <= sort_start_y + 25
+		@selected_sort_option = SortOption::LATEST_TO_OLDEST
+		sort_albums_by_year(@selected_sort_option)
+		puts("Sorting albums: Latest to Oldest")
+		return
+	  end
+	  
+	  # Oldest to Latest option
+	  if mouse_x >= menu_x + 30 && mouse_x <= menu_x + MENU_WIDTH - 20 &&
+		 mouse_y >= sort_start_y + 30 && mouse_y <= sort_start_y + 55
+		@selected_sort_option = SortOption::OLDEST_TO_LATEST
+		sort_albums_by_year(@selected_sort_option)
+		puts("Sorting albums: Oldest to Latest")
+		return
+	  end
+	  
+	  # Reset to Original Order option
+	  if mouse_x >= menu_x + 30 && mouse_x <= menu_x + MENU_WIDTH - 20 &&
+		 mouse_y >= 412 && mouse_y <= 412 + 155
+		reset_to_original_order()
+		puts("Reset to original album order")
+		return
+	  end
+	end
+	
+	# Handle playlist clicks
+	if @selected_menu_option == MenuOption::PLAYLISTS
+	  playlist_start_y = 370
+	  @playlists.each_with_index do |playlist, index|
+		playlist_y = playlist_start_y + (index * 30)
+		if mouse_x >= menu_x + 30 && mouse_x <= menu_x + MENU_WIDTH - 20 &&
+		   mouse_y >= playlist_y && mouse_y <= playlist_y + 25
+		  @selected_playlist = index
+		  @ScreenDisplay = ScreenDisplay::PLAYLIST_TRACKS  # Switch to playlist view
+		  puts("Selected playlist: #{playlist.name}")
+		  return
+		end
+	  end
+	end
+  end
+    
+
+# ==================================================================================================================
+# !!!!!!!!!!!!!!!!!!!!!!! PLAYLIST !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+# ==================================================================================================================
+
+def draw_playlist_section(menu_x, start_y)
+  @description_font.draw("Your Playlists:", menu_x + 30, 340, ZOrder::UI, 1.0, 1.0, Gosu::Color::rgb(230, 240, 245))
+  Gosu.draw_quad(
+    menu_x + 10, 320, Gosu::Color::GRAY,
+    TOTAL_WIDTH - 10, 320, Gosu::Color::GRAY,
+    TOTAL_WIDTH - 10, 470, Gosu::Color::GRAY,
+    menu_x + 10, 470, Gosu::Color::GRAY,
+    ZOrder::BACKGROUND
+  )
+
+  Gosu.draw_quad(
+    menu_x + 15, 325, Gosu::Color::BLACK,
+    TOTAL_WIDTH - 15, 325, Gosu::Color::BLACK,
+    TOTAL_WIDTH - 15, 465, Gosu::Color::BLACK,
+    menu_x + 15, 465, Gosu::Color::BLACK,
+    ZOrder::BACKGROUND
+  )
+
+  @playlists.each_with_index do |playlist, index|
+    y_pos = 370 + (index * 30)
+    color = (index == @selected_playlist) ? Gosu::Color.rgb(56, 161, 62) : Gosu::Color::WHITE
+    @small_font.draw("[#{index + 1}] " + " #{playlist.name} (#{playlist.tracks.length} tracks)", 
+                     menu_x + 30, y_pos, ZOrder::UI, 1.0, 1.0, color)
+
+					 
+  end
+end
+
+# ==================================================================================================================
+def draw_playlist_tracks(playlist)
+	# Draw playlist header
+	@album_font.draw(playlist.name, 108, 80, ZOrder::UI, 0.8, 0.8, Gosu::Color::WHITE)
+	
+	# Show track count
+	track_count = "#{playlist.tracks.length} tracks"
+	@description_font.draw(track_count, 108, 130, ZOrder::UI, 1.0, 1.0, Gosu::Color::GRAY)
+	
+	# Back to albums button
+	@description_font.draw("← Back to Albums", 20, 20, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)
+	
+	# Media controls
+	@previous_button.draw(200 - @previous_button.width, 480, ZOrder::UI, 1.0, 1.0)
+	@next_button.draw(400, 480, ZOrder::UI, 1.0, 1.0)
+  
+	if @song
+	  if @song.playing?
+		@stop_button.draw(275, 480, ZOrder::UI, 0.15, 0.15)
+	  else
+		@play_button.draw(276, 480, ZOrder::UI, 1.0, 1.0)
+	  end
+	else
+	  @play_button.draw(276, 480, ZOrder::UI, 1.0, 1.0)
+	end
+	
+	# Show now playing track
+	if @current_track
+	  @info_font.draw("Now Playing: #{@current_track.name}", (MAIN_AREA_WIDTH - @info_font.text_width("Now Playing: #{@current_track.name}")) / 2, 460, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)
+	end
+	
+	# Draw tracks
+	i = 0
+	while i < playlist.tracks.length
+	  track = playlist.tracks[i]
+	  track_y_position = (i * 45) + 180
+	  
+	  # Highlight selected track
+	  if i == @selected_track
+		@text = Gosu::Color.rgb(56, 161, 62)
+	  elsif area_clicked(108, track_y_position, 108 + @description_font.text_width("[#{i + 1}] " + track.name), track_y_position + @description_font.height)
+		@text = Gosu::Color::BLUE
+	  else
+		@text = Gosu::Color::WHITE
+	  end
+	  
+	  # Draw track name
+	  @description_font.draw("[#{i + 1}] " + track.name, 108, track_y_position, ZOrder::UI, 1.0, 1.0, @text)
+	  
+	  # Add remove button for playlist tracks
+	  minus_x = 108 + @description_font.text_width("[#{i + 1}] " + track.name) + 10
+	  @small_font.draw("[-]", minus_x, track_y_position + 2, ZOrder::UI, 1.0, 1.0, Gosu::Color.rgb(255, 100, 100))
+	  
+	  i += 1
+	end
+	
+	# Show empty playlist message if no tracks
+	if playlist.tracks.length == 0
+	  @description_font.draw("This playlist is empty.", 108, 200, ZOrder::UI, 1.0, 1.0, Gosu::Color::GRAY)
+	  @small_font.draw("Add tracks from albums using the [+] button", 108, 230, ZOrder::UI, 1.0, 1.0, Gosu::Color::GRAY)
+	end
+  end
+
+  # ==================================================================================================================
+def add_track_to_playlist(track)
+	# Add to the currently selected playlist
+	if @selected_playlist < @playlists.length
+	  @playlists[@selected_playlist].add_track(track)
+	  puts("Added '#{track.name}' to playlist '#{@playlists[@selected_playlist].name}'")
+	end
+  end
 # ==================================================================================================================
 
 def select_playlist_track(mouse_x, mouse_y)
@@ -862,8 +802,7 @@ def select_playlist_track(mouse_x, mouse_y)
 		end
 	  end
 	end
-	
-# ==================================================================================================================
+	# ==================================================================================================================
 
 def play_playlist_track(i, playlist)
   if @song
@@ -899,6 +838,127 @@ def remove_track_from_playlist(track, playlist)
 	  end
 	end
   end
+# ==================================================================================================================
+
+def play_playlist_track(i, playlist)
+	if @song
+	  @song.stop
+	end
+	
+	track = playlist.tracks[i]
+	@current_track = track
+	
+	# Add to recently played playlist if it's not already there
+	@playlists[1].add_track(track) if @playlists.length > 1 && !@playlists[1].tracks.include?(track)
+	
+	@song = Gosu::Song.new(track.location)
+	@song.play(false)
+	
+	puts ("Now playing: #{track.name}")
+  end
+
+  # ==================================================================================================================  
+  def remove_track_from_playlist(track, playlist)
+	  playlist.remove_track(track)
+	  puts("Removed '#{track.name}' from playlist '#{playlist.name}'")
+	  
+	  # Adjust selected track if necessary
+	  if @selected_track >= playlist.tracks.length && playlist.tracks.length > 0
+		@selected_track = playlist.tracks.length - 1
+	  elsif playlist.tracks.length == 0
+		@selected_track = 0
+		if @song
+		  @song.stop
+		  @song = nil
+		  @current_track = nil
+		end
+	  end
+	end
+# ==================================================================================================================
+# !!!!!!!!!!!!!!!!!!!!!!! SORTING !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+# ==================================================================================================================
+
+def sort_albums_by_year(sort_option)
+	case sort_option
+	when SortOption::LATEST_TO_OLDEST
+	  @albums = @albums.sort_by { |album| -album.year }  # Negative for descending order
+	when SortOption::OLDEST_TO_LATEST
+	  @albums = @albums.sort_by { |album| album.year }   # Positive for ascending order
+	end
+	
+	@total_pages = (@albums.length.to_f / ALBUMS_PER_PAGE).ceil
+	@current_page = 0  # Reset to first page when sorting
+	@sort_by_year = true
+  end
+  
+# ==================================================================================================================
+  def reset_to_original_order
+	@albums = @original_albums.dup
+	@total_pages = (@albums.length.to_f / ALBUMS_PER_PAGE).ceil
+	@current_page = 0
+	@sort_by_year = false
+	@show_sort_options = false
+  end
+  
+# ==================================================================================================================
+def draw_year_sorting_section(menu_x, start_y)
+	if @show_sort_options
+	  # Show sort options title
+	  @description_font.draw("Sort Options:", menu_x + 30, 340, ZOrder::UI, 1.0, 1.0, Gosu::Color::rgb(230, 240, 245))
+  
+	  sort_options = [
+		"Latest to Oldest",
+		"Oldest to Latest",
+	  ]
+  
+	  i = 0
+	  while i < sort_options.length
+		y_pos = 370 + (i * 30)
+		
+		color = Gosu::Color::WHITE
+
+		if i == @selected_sort_option
+			color = Gosu::Color.rgb(56, 161, 62)
+		else
+			color = Gosu::Color::WHITE
+		end
+  
+		@small_font.draw("[#{i + 1}] #{sort_options[i]}", menu_x + 30, y_pos, ZOrder::UI, 1.0, 1.0, color)
+		i += 1
+	  end
+  
+  
+	  # Show reset option
+	  	if mouse_x >= menu_x + 30 && mouse_x <= menu_x + MENU_WIDTH - 20 &&
+			mouse_y >= 412 && mouse_y <= 412 + 155
+			@small_font.draw("[3] Reset to Original Order", menu_x + 30, 430, ZOrder::UI, 1.0, 1.0, Gosu::Color.rgb(56, 161, 62))
+			else
+			@small_font.draw("[3] Reset to Original Order", menu_x + 30, 430, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)
+		end
+
+		Gosu.draw_quad(
+			menu_x + 10, 320, Gosu::Color::GRAY,
+			TOTAL_WIDTH - 10, 320, Gosu::Color::GRAY,
+			TOTAL_WIDTH - 10, 470, Gosu::Color::GRAY,
+			menu_x + 10, 470, Gosu::Color::GRAY,
+			ZOrder::BACKGROUND
+		  )
+		
+		  Gosu.draw_quad(
+			menu_x + 15, 325, Gosu::Color::BLACK,
+			TOTAL_WIDTH - 15, 325, Gosu::Color::BLACK,
+			TOTAL_WIDTH - 15, 465, Gosu::Color::BLACK,
+			menu_x + 15, 465, Gosu::Color::BLACK,
+			ZOrder::BACKGROUND
+		  )
+	end
+end
+
+# ==================================================================================================================
+# !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+# ==================================================================================================================
+
+
 # ==================================================================================================================
   # Detects if a 'mouse sensitive' area has been clicked on
   # i.e either an album or a track. returns true or false
