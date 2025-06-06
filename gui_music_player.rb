@@ -267,7 +267,7 @@ def draw_right_menu
 	# Replace ternary with if/else for color
 	color = nil
 	if @selected_menu_option == index
-	  color = Gosu::Color::GREEN
+	  color = Gosu::Color.rgb(56, 161, 62)
 	else
 	  color = Gosu::Color::WHITE
 	end
@@ -292,13 +292,30 @@ end
 # ==================================================================================================================
 
 def draw_playlist_section(menu_x, start_y)
-  @description_font.draw("Your Playlists:", menu_x + 20, start_y, ZOrder::UI, 1.0, 1.0, Gosu::Color::YELLOW)
-  
+  @description_font.draw("Your Playlists:", menu_x + 20, start_y, ZOrder::UI, 1.0, 1.0, Gosu::Color::rgb(230, 240, 245))
+  Gosu.draw_quad(
+    menu_x + 10, 320, Gosu::Color::GRAY,
+    TOTAL_WIDTH - 10, 320, Gosu::Color::GRAY,
+    TOTAL_WIDTH - 10, 500, Gosu::Color::GRAY,
+    menu_x + 10, 500, Gosu::Color::GRAY,
+    ZOrder::BACKGROUND
+  )
+
+  Gosu.draw_quad(
+    menu_x + 15, 325, Gosu::Color::BLACK,
+    TOTAL_WIDTH - 15, 325, Gosu::Color::BLACK,
+    TOTAL_WIDTH - 15, 495, Gosu::Color::BLACK,
+    menu_x + 15, 495, Gosu::Color::BLACK,
+    ZOrder::BACKGROUND
+  )
+
   @playlists.each_with_index do |playlist, index|
     y_pos = start_y + 40 + (index * 30)
-    color = (index == @selected_playlist) ? Gosu::Color::GREEN : Gosu::Color::WHITE
-    @small_font.draw("#{index + 1}. #{playlist.name} (#{playlist.tracks.length} tracks)", 
+    color = (index == @selected_playlist) ? Gosu::Color.rgb(56, 161, 62) : Gosu::Color::WHITE
+    @small_font.draw("[#{index + 1}] " + " #{playlist.name} (#{playlist.tracks.length} tracks)", 
                      menu_x + 30, y_pos, ZOrder::UI, 1.0, 1.0, color)
+
+					 
   end
 end
 
@@ -306,7 +323,7 @@ end
 def draw_year_sorting_section(menu_x, start_y)
 	if @show_sort_options
 	  # Show sort options title
-	  @description_font.draw("Sort Options:", menu_x + 20, start_y, ZOrder::UI, 1.0, 1.0, Gosu::Color::YELLOW)
+	  @description_font.draw("Sort Options:", menu_x + 20, start_y, ZOrder::UI, 1.0, 1.0, Gosu::Color::rgb(230, 240, 245))
   
 	  sort_options = [
 		"Latest to Oldest",
@@ -318,11 +335,14 @@ def draw_year_sorting_section(menu_x, start_y)
 		y_pos = start_y + 40 + (i * 30)
 		
 		color = Gosu::Color::WHITE
+
 		if i == @selected_sort_option
-		  color = Gosu::Color::GREEN
+			color = Gosu::Color.rgb(56, 161, 62)
+		else
+			color = Gosu::Color::WHITE
 		end
   
-		@small_font.draw("#{i + 1}. #{sort_options[i]}", menu_x + 30, y_pos, ZOrder::UI, 1.0, 1.0, color)
+		@small_font.draw("[#{i + 1}] #{sort_options[i]}", menu_x + 30, y_pos, ZOrder::UI, 1.0, 1.0, color)
 		i += 1
 	  end
   
@@ -330,10 +350,26 @@ def draw_year_sorting_section(menu_x, start_y)
 	  # Show reset option
 	  	if mouse_x >= menu_x + 30 && mouse_x <= menu_x + MENU_WIDTH - 20 &&
 			mouse_y >= 412 && mouse_y <= 412 + 155
-			@small_font.draw("3. Reset to Original Order", menu_x + 30, 412, ZOrder::UI, 1.0, 1.0, Gosu::Color.rgb(56, 161, 62))
+			@small_font.draw("[3] Reset to Original Order", menu_x + 30, 412, ZOrder::UI, 1.0, 1.0, Gosu::Color.rgb(56, 161, 62))
 			else
-			@small_font.draw("3. Reset to Original Order", menu_x + 30, 412, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)
+			@small_font.draw("[3] Reset to Original Order", menu_x + 30, 412, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)
 		end
+
+		Gosu.draw_quad(
+			menu_x + 10, 320, Gosu::Color::GRAY,
+			TOTAL_WIDTH - 10, 320, Gosu::Color::GRAY,
+			TOTAL_WIDTH - 10, 500, Gosu::Color::GRAY,
+			menu_x + 10, 500, Gosu::Color::GRAY,
+			ZOrder::BACKGROUND
+		  )
+		
+		  Gosu.draw_quad(
+			menu_x + 15, 325, Gosu::Color::BLACK,
+			TOTAL_WIDTH - 15, 325, Gosu::Color::BLACK,
+			TOTAL_WIDTH - 15, 495, Gosu::Color::BLACK,
+			menu_x + 15, 495, Gosu::Color::BLACK,
+			ZOrder::BACKGROUND
+		  )
 	end
 end
 
@@ -587,7 +623,7 @@ def draw_tracks(album)
 		
 		# Add to playlist button (small +)
 		plus_x = album_x_position + @description_font.text_width("[#{i + 1}] " + track.name) + 10
-		@small_font.draw("[+]", plus_x, track_y_position + 2, ZOrder::UI, 1.0, 1.0, Gosu::Color::GREEN)
+		@small_font.draw("[+]", plus_x, track_y_position + 2, ZOrder::UI, 1.0, 1.0, Gosu::Color.rgb(56, 161, 62))
 		
 		i += 1
 	end
