@@ -2,6 +2,7 @@
 Midnights
 Taylor Swift
 midnights.jpg
+2022
 3
 Anti-Hero
 tracks/midnights/anti_hero.mp3
@@ -12,6 +13,7 @@ tracks/midnights/rain.mp3
 1989
 Taylor Swift
 1989.jpg
+2014
 4
 Welcome to New York
 tracks/1989/wtny.mp3
@@ -24,6 +26,7 @@ tracks/1989/shake.mp3
 Folklore
 Taylor Swift
 folklore.jpg
+2020
 3
 cardigan
 tracks/folklore/cardigan.mp3
@@ -34,6 +37,7 @@ tracks/folklore/exile.mp3
 Speak Now
 Taylor Swift
 speaknow.jpg
+2010
 4
 Back to December
 tracks/speaknow/december.mp3
@@ -46,6 +50,7 @@ tracks/speaknow/title.mp3
 Lover
 Taylor Swift
 lover.jpg
+2019
 3
 Cruel Summer
 tracks/lover/cruel_summer.mp3
@@ -56,6 +61,7 @@ tracks/lover/the_man.mp3
 Red
 Taylor Swift
 red.jpg
+2012
 3
 All Too Well
 tracks/red/atw.mp3
@@ -66,6 +72,7 @@ tracks/red/red.mp3
 Fearless
 Taylor Swift
 fearless.jpg
+2008
 3
 Love Story
 tracks/fearless/love_story.mp3
@@ -76,6 +83,7 @@ tracks/fearless/fearless.mp3
 evermore
 Taylor Swift
 evermore.jpg
+2020
 2
 willow
 tracks/evermore/willow.mp3
@@ -84,6 +92,7 @@ tracks/evermore/champagne.mp3
 reputation
 Taylor Swift
 reputation.jpg
+2017
 3
 Look What You Made Me Do
 tracks/reputation/lwymmd.mp3
@@ -94,6 +103,7 @@ tracks/reputation/getaway.mp3
 Tortured Poets Department
 Taylor Swift
 ttpd.jpg
+2024
 3
 Fortnight
 tracks/ttpd/fortnight.mp3
@@ -104,6 +114,7 @@ tracks/ttpd/sll.mp3
 Let It Be
 The Beatles
 let_it_be.jpg
+1970
 2
 Let It Be
 tracks/let_it_be/let_it_be.mp3
@@ -112,6 +123,7 @@ tracks/let_it_be/yesterday.mp3
 Saturday Night Fever
 Bee Gees
 saturday_night_fever.jpg
+1977
 1
 How Deep Is Your Love
 tracks/snf/how_deep.mp3
