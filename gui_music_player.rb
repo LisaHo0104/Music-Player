@@ -377,7 +377,7 @@ end
 # Draws the artwork on the screen for all the albums
 def draw_albums
 	nav_y = 730
-	@album_font.draw("Your Music Library", 54, 60, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)
+	@album_font.draw("Your Music Library", 104, 60, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)
 	
 	
 	# Page indicator
