@@ -298,8 +298,20 @@ def draw_tracks(album)
 
 	@previous_button.draw(200 - @previous_button.width, 480, ZOrder::UI, 1.0, 1.0)
 	@next_button.draw(400, 480, ZOrder::UI, 1.0, 1.0)
-	@stop_button.draw(275, 480, ZOrder::UI, 0.15, 0.15)
-	@play_button.draw(285, 480, ZOrder::UI, 0.15, 0.15)
+
+	if @song
+		if @song.playing?
+		  @stop_button.draw(275, 480, ZOrder::UI, 0.15, 0.15)
+		else
+			@play_button.draw(276, 480, ZOrder::UI, 1.0, 1.0)
+		end
+	end
+
+	if !@song
+		@play_button.draw(276, 480, ZOrder::UI, 1.0, 1.0)
+	end
+	
+	
 
 	# Draw tracks
 	i = 0
@@ -364,8 +376,19 @@ def select_track(mouse_x, mouse_y)
 		end
 	   return true
 	 end
-	
-	
+
+	if mouse_x >= 275 && mouse_x <= 275 + @play_button.width &&
+		mouse_y >= 480 && mouse_y <= 480 + @play_button.height
+	 	if @song
+			if @song.playing?
+				@song.pause
+			else
+				@song.play
+			end
+		end
+	end
+
+
 	# when the track is clicked
 	i = 0
 	while i < album.tracks.length
