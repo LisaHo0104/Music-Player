@@ -453,23 +453,25 @@ def handle_menu_click(mouse_x, mouse_y)
   y_offset = 170
   
   # Check menu option clicks
-  3.times do |i|
+  menu_x = MAIN_AREA_WIDTH
+  y_offset = 170
+  
+  i = 0
+  while i < 3
     option_y = y_offset + (i * 50)
     if mouse_x >= menu_x + 20 && mouse_x <= menu_x + MENU_WIDTH - 20 &&
        mouse_y >= option_y && mouse_y <= option_y + 30
       @selected_menu_option = i
-      
+
       # Handle sort by year option
       if i == MenuOption::SORT_BY_YEAR
         @show_sort_options = !@show_sort_options
-        puts("Toggled sort options display: #{@show_sort_options}")
       else
         @show_sort_options = false
       end
-      
-      puts("Selected menu option: #{i}")
       return
     end
+    i += 1
   end
   
   # Handle sort option clicks (when sort options are shown)
