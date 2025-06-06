@@ -292,25 +292,25 @@ end
 # ==================================================================================================================
 
 def draw_playlist_section(menu_x, start_y)
-  @description_font.draw("Your Playlists:", menu_x + 20, start_y, ZOrder::UI, 1.0, 1.0, Gosu::Color::rgb(230, 240, 245))
+  @description_font.draw("Your Playlists:", menu_x + 30, 340, ZOrder::UI, 1.0, 1.0, Gosu::Color::rgb(230, 240, 245))
   Gosu.draw_quad(
     menu_x + 10, 320, Gosu::Color::GRAY,
     TOTAL_WIDTH - 10, 320, Gosu::Color::GRAY,
-    TOTAL_WIDTH - 10, 500, Gosu::Color::GRAY,
-    menu_x + 10, 500, Gosu::Color::GRAY,
+    TOTAL_WIDTH - 10, 470, Gosu::Color::GRAY,
+    menu_x + 10, 470, Gosu::Color::GRAY,
     ZOrder::BACKGROUND
   )
 
   Gosu.draw_quad(
     menu_x + 15, 325, Gosu::Color::BLACK,
     TOTAL_WIDTH - 15, 325, Gosu::Color::BLACK,
-    TOTAL_WIDTH - 15, 495, Gosu::Color::BLACK,
-    menu_x + 15, 495, Gosu::Color::BLACK,
+    TOTAL_WIDTH - 15, 465, Gosu::Color::BLACK,
+    menu_x + 15, 465, Gosu::Color::BLACK,
     ZOrder::BACKGROUND
   )
 
   @playlists.each_with_index do |playlist, index|
-    y_pos = start_y + 40 + (index * 30)
+    y_pos = 370 + (index * 30)
     color = (index == @selected_playlist) ? Gosu::Color.rgb(56, 161, 62) : Gosu::Color::WHITE
     @small_font.draw("[#{index + 1}] " + " #{playlist.name} (#{playlist.tracks.length} tracks)", 
                      menu_x + 30, y_pos, ZOrder::UI, 1.0, 1.0, color)
@@ -323,7 +323,7 @@ end
 def draw_year_sorting_section(menu_x, start_y)
 	if @show_sort_options
 	  # Show sort options title
-	  @description_font.draw("Sort Options:", menu_x + 20, start_y, ZOrder::UI, 1.0, 1.0, Gosu::Color::rgb(230, 240, 245))
+	  @description_font.draw("Sort Options:", menu_x + 30, 340, ZOrder::UI, 1.0, 1.0, Gosu::Color::rgb(230, 240, 245))
   
 	  sort_options = [
 		"Latest to Oldest",
@@ -332,7 +332,7 @@ def draw_year_sorting_section(menu_x, start_y)
   
 	  i = 0
 	  while i < sort_options.length
-		y_pos = start_y + 40 + (i * 30)
+		y_pos = 370 + (i * 30)
 		
 		color = Gosu::Color::WHITE
 
@@ -350,24 +350,24 @@ def draw_year_sorting_section(menu_x, start_y)
 	  # Show reset option
 	  	if mouse_x >= menu_x + 30 && mouse_x <= menu_x + MENU_WIDTH - 20 &&
 			mouse_y >= 412 && mouse_y <= 412 + 155
-			@small_font.draw("[3] Reset to Original Order", menu_x + 30, 412, ZOrder::UI, 1.0, 1.0, Gosu::Color.rgb(56, 161, 62))
+			@small_font.draw("[3] Reset to Original Order", menu_x + 30, 430, ZOrder::UI, 1.0, 1.0, Gosu::Color.rgb(56, 161, 62))
 			else
-			@small_font.draw("[3] Reset to Original Order", menu_x + 30, 412, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)
+			@small_font.draw("[3] Reset to Original Order", menu_x + 30, 430, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)
 		end
 
 		Gosu.draw_quad(
 			menu_x + 10, 320, Gosu::Color::GRAY,
 			TOTAL_WIDTH - 10, 320, Gosu::Color::GRAY,
-			TOTAL_WIDTH - 10, 500, Gosu::Color::GRAY,
-			menu_x + 10, 500, Gosu::Color::GRAY,
+			TOTAL_WIDTH - 10, 470, Gosu::Color::GRAY,
+			menu_x + 10, 470, Gosu::Color::GRAY,
 			ZOrder::BACKGROUND
 		  )
 		
 		  Gosu.draw_quad(
 			menu_x + 15, 325, Gosu::Color::BLACK,
 			TOTAL_WIDTH - 15, 325, Gosu::Color::BLACK,
-			TOTAL_WIDTH - 15, 495, Gosu::Color::BLACK,
-			menu_x + 15, 495, Gosu::Color::BLACK,
+			TOTAL_WIDTH - 15, 465, Gosu::Color::BLACK,
+			menu_x + 15, 465, Gosu::Color::BLACK,
 			ZOrder::BACKGROUND
 		  )
 	end
