@@ -151,7 +151,7 @@ class MusicPlayerMain < Gosu::Window
 		@total_pages = (@albums.length.to_i / ALBUMS_PER_PAGE)
 
 		@stop_button = Gosu::Image.new("buttons/stop.png")
-		#@play_button = Gosu::Image.new("buttons/play.png")
+		@play_button = Gosu::Image.new("buttons/play.png")
 		@next_button = Gosu::Image.new("buttons/next.png")
 		@previous_button = Gosu::Image.new("buttons/previous.png")
 
@@ -299,7 +299,7 @@ def draw_tracks(album)
 	@previous_button.draw(200 - @previous_button.width, 480, ZOrder::UI, 1.0, 1.0)
 	@next_button.draw(400, 480, ZOrder::UI, 1.0, 1.0)
 	@stop_button.draw(275, 480, ZOrder::UI, 0.15, 0.15)
-	#@play_button.draw(275, 480, ZOrder::UI, 0.15, 0.15)
+	@play_button.draw(285, 480, ZOrder::UI, 0.15, 0.15)
 
 	# Draw tracks
 	i = 0
@@ -338,6 +338,33 @@ def select_track(mouse_x, mouse_y)
 		@ScreenDisplay = ScreenDisplay::ALBUMS
 		return
 	end
+
+	if mouse_x >= 200 - @previous_button.width && mouse_x <= (200 - @previous_button.width) + @previous_button.width &&
+		mouse_y >= 480 && mouse_y <= 480 + @previous_button.height
+		album = @albums[@selected_album]
+		if @selected_track > 0
+		  @selected_track -= 1
+		  playTrack(@selected_track, album)
+		  puts("Previous track: #{album.tracks[@selected_track].name}")
+		else
+		  puts("Already at first track")
+		end
+	   return true
+	 end
+
+	 if mouse_x >= 400 && mouse_x <= 400 + @next_button.width &&
+		mouse_y >= 480 && mouse_y <= 480 + @next_button.height
+		album = @albums[@selected_album]
+		if @selected_track < album.tracks.length - 1
+		  @selected_track += 1
+		  playTrack(@selected_track, album)
+		  puts("Next track: #{album.tracks[@selected_track].name}")
+		else
+		  puts("Already at last track")
+		end
+	   return true
+	 end
+	
 	
 	# when the track is clicked
 	i = 0
