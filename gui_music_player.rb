@@ -517,7 +517,7 @@ def handle_menu_click(mouse_x, mouse_y)
   
   # Handle sort option clicks (when sort options are shown)
   if @selected_menu_option == MenuOption::SORT_BY_YEAR && @show_sort_options
-    sort_start_y = y_offset + 180
+    sort_start_y = 370
     
     # Latest to Oldest option
     if mouse_x >= menu_x + 30 && mouse_x <= menu_x + MENU_WIDTH - 20 &&
