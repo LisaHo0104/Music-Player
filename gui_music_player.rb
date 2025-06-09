@@ -1,3 +1,6 @@
+# AUTHOR: LE NHU NGOC HO
+#Student ID: 105727485
+
 require 'rubygems'
 require 'gosu'
 # ==================================== CONSTANTS FOR UI ====================================================================================================================================================
@@ -650,7 +653,7 @@ end
 
 # ==================================================================================================================
 def draw_playlist_tracks(playlist)
-	
+
 	@album_font.draw(playlist.name, 108, 80, ZOrder::UI, 0.8, 0.8, Gosu::Color::WHITE)
 	
 	# number of tracks in that playlists
@@ -660,23 +663,23 @@ def draw_playlist_tracks(playlist)
 	@description_font.draw("← Back to Albums", 20, 20, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)
 	
 	# previous track button
-	@previous_button.draw(200 - @previous_button.width, 480, ZOrder::UI, 1.0, 1.0)
-	@next_button.draw(400, 480, ZOrder::UI, 1.0, 1.0)
+	@previous_button.draw(250 - @previous_button.width, 650, ZOrder::UI, 1.0, 1.0)
+	@next_button.draw(350, 650, ZOrder::UI, 1.0, 1.0)
   
 	#pause button
 	if @song
 	  if @song.playing?
-		@stop_button.draw(275, 480, ZOrder::UI, 0.15, 0.15)
+		@stop_button.draw(280, 650, ZOrder::UI, 0.15, 0.15)
 	  else
-		@play_button.draw(276, 480, ZOrder::UI, 1.0, 1.0)
+		@play_button.draw(280, 650, ZOrder::UI, 1.0, 1.0)
 	  end
 	else
-	  @play_button.draw(276, 480, ZOrder::UI, 1.0, 1.0)
+	  @play_button.draw(280, 650, ZOrder::UI, 1.0, 1.0)
 	end
 	
 	# show the track is playing
 	if @current_track
-	  @info_font.draw("Now Playing: #{@current_track.name}", (MAIN_AREA_WIDTH - @info_font.text_width("Now Playing: #{@current_track.name}")) / 2, 460, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)
+	  @info_font.draw("Now Playing: #{@current_track.name}", (MAIN_AREA_WIDTH - @info_font.text_width("Now Playing: #{@current_track.name}")) / 2, 600, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)
 	end
 	
 	# Draw tracks
@@ -707,6 +710,23 @@ def draw_playlist_tracks(playlist)
 	if playlist.tracks.length == 0
 	  @description_font.draw("playlist empty", 108, 200, ZOrder::UI, 1.0, 1.0, Gosu::Color::GRAY)
 	end
+
+	Gosu.draw_quad(
+		100, 585, Gosu::Color::GRAY,
+		500, 585, Gosu::Color::GRAY,
+		100, 700, Gosu::Color::GRAY,
+		500, 700, Gosu::Color::GRAY,
+		ZOrder::BACKGROUND
+	  )
+	
+	  Gosu.draw_quad(
+		105, 590, Gosu::Color::BLACK,
+		495, 590, Gosu::Color::BLACK,
+		105, 695, Gosu::Color::BLACK,
+		495, 695, Gosu::Color::BLACK,
+		ZOrder::BACKGROUND
+	  )
+
   end
 
   # ==================================================================================================================
@@ -726,8 +746,8 @@ def draw_playlist_tracks(playlist)
 	end
 	
 	# when user click previous track button
-	if mouse_x >= 200 - @previous_button.width && mouse_x <= (200 - @previous_button.width) + @previous_button.width &&
-	   mouse_y >= 480 && mouse_y <= 480 + @previous_button.height
+	if mouse_x >= 250 - @previous_button.width && mouse_x <= (250 - @previous_button.width) + @previous_button.width &&
+	   mouse_y >= 650 && mouse_y <= 650 + @previous_button.height
 	  if @selected_track > 0
 		@selected_track -= 1
 		play_playlist_track(@selected_track, playlist)
@@ -738,8 +758,8 @@ def draw_playlist_tracks(playlist)
 	end
 
   	# when user click next track buttons
-	if mouse_x >= 400 && mouse_x <= 400 + @next_button.width &&
-	   mouse_y >= 480 && mouse_y <= 480 + @next_button.height
+	if mouse_x >= 350 && mouse_x <= 350 + @next_button.width &&
+	   mouse_y >= 650 && mouse_y <= 650 + @next_button.height
 	  if @selected_track < playlist.tracks.length - 1
 		@selected_track += 1
 		play_playlist_track(@selected_track, playlist)
@@ -750,8 +770,8 @@ def draw_playlist_tracks(playlist)
 	end
   
 	# when user click pause track buttons
-	if mouse_x >= 275 && mouse_x <= 275 + @play_button.width &&
-	   mouse_y >= 480 && mouse_y <= 480 + @play_button.height
+	if mouse_x >= 280 && mouse_x <= 280 + @play_button.width &&
+	   mouse_y >= 650 && mouse_y <= 650 + @play_button.height
 	  if @song
 		if @song.playing?
 		  @song.pause
