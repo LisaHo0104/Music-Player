@@ -423,7 +423,6 @@ def select_track(mouse_x, mouse_y)
 		if @selected_track > 0
 		  @selected_track -= 1
 		  playTrack(@selected_track, album)
-		  puts("Previous track: #{album.tracks[@selected_track].name}")
 		else
 		  puts("Already at first track")
 		end
@@ -436,7 +435,6 @@ def select_track(mouse_x, mouse_y)
 		if @selected_track < album.tracks.length - 1
 		  @selected_track += 1
 		  playTrack(@selected_track, album)
-		  puts("Next track: #{album.tracks[@selected_track].name}")
 		else
 		  puts("Already at last track")
 		end
@@ -978,8 +976,8 @@ end
 	  draw_playlist_tracks(@playlists[@selected_playlist])
 	end
 	
-	@info_font.draw("mouse_y: #{mouse_y}", 20, 760, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)
-	@info_font.draw("mouse_x: #{mouse_x}", 20, 765, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)		
+	#@info_font.draw("mouse_y: #{mouse_y}", 20, 760, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)
+	#@info_font.draw("mouse_x: #{mouse_x}", 20, 765, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)		
   end
   
 
