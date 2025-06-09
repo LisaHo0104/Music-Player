@@ -386,7 +386,7 @@ def draw_tracks(album)
 		
 		# Add tracks to playlists
 		plus_x_position = album_x_position + @description_font.text_width("[#{i + 1}] " + track.name) + 10
-		@small_font.draw("[+]", plus_x_position, track_y_position, ZOrder::UI, 1.0, 1.0, Gosu::Color.rgb(56, 161, 62))
+		@small_font.draw("[ADD +]", plus_x_position, track_y_position, ZOrder::UI, 1.0, 1.0, Gosu::Color.rgb(56, 161, 62))
 		
 		i += 1
 	end
@@ -468,7 +468,7 @@ def select_track(mouse_x, mouse_y)
 		
 		# when user click add to playlist button
 		plus_x_position = album_x_position + @description_font.text_width("[#{i + 1}] " + track.name) + 10
-		if mouse_x >= plus_x_position && mouse_x <= plus_x_position + @small_font.text_width("[+]") &&
+		if mouse_x >= plus_x_position && mouse_x <= plus_x_position + @small_font.text_width("[ADD +]") &&
 		   mouse_y >= track_y_position && mouse_y <= track_y_position + @description_font.height
 			add_track_to_playlist(track)
 			return
@@ -650,20 +650,20 @@ end
 
 # ==================================================================================================================
 def draw_playlist_tracks(playlist)
-	# Draw playlist header
+	
 	@album_font.draw(playlist.name, 108, 80, ZOrder::UI, 0.8, 0.8, Gosu::Color::WHITE)
 	
-	# Show track count
-	track_count = "#{playlist.tracks.length} tracks"
-	@description_font.draw(track_count, 108, 130, ZOrder::UI, 1.0, 1.0, Gosu::Color::GRAY)
+	# number of tracks in that playlists
+	@description_font.draw("#{playlist.tracks.length} tracks", 108, 130, ZOrder::UI, 1.0, 1.0, Gosu::Color::GRAY)
 	
-	# Back to albums button
+	# back to albums at the top left of the screen
 	@description_font.draw("← Back to Albums", 20, 20, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)
 	
-	# Media controls
+	# previous track button
 	@previous_button.draw(200 - @previous_button.width, 480, ZOrder::UI, 1.0, 1.0)
 	@next_button.draw(400, 480, ZOrder::UI, 1.0, 1.0)
   
+	#pause button
 	if @song
 	  if @song.playing?
 		@stop_button.draw(275, 480, ZOrder::UI, 0.15, 0.15)
@@ -674,7 +674,7 @@ def draw_playlist_tracks(playlist)
 	  @play_button.draw(276, 480, ZOrder::UI, 1.0, 1.0)
 	end
 	
-	# Show now playing track
+	# show the track is playing
 	if @current_track
 	  @info_font.draw("Now Playing: #{@current_track.name}", (MAIN_AREA_WIDTH - @info_font.text_width("Now Playing: #{@current_track.name}")) / 2, 460, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)
 	end
@@ -685,7 +685,6 @@ def draw_playlist_tracks(playlist)
 	  track = playlist.tracks[i]
 	  track_y_position = (i * 45) + 180
 	  
-	  # Highlight selected track
 	  if i == @selected_track
 		@text = Gosu::Color.rgb(56, 161, 62)
 	  elsif area_clicked(108, track_y_position, 108 + @description_font.text_width("[#{i + 1}] " + track.name), track_y_position + @description_font.height)
@@ -694,73 +693,63 @@ def draw_playlist_tracks(playlist)
 		@text = Gosu::Color::WHITE
 	  end
 	  
-	  # Draw track name
+	  # Draw track 
 	  @description_font.draw("[#{i + 1}] " + track.name, 108, track_y_position, ZOrder::UI, 1.0, 1.0, @text)
 	  
-	  # Add remove button for playlist tracks
-	  minus_x = 108 + @description_font.text_width("[#{i + 1}] " + track.name) + 10
-	  @small_font.draw("[-]", minus_x, track_y_position + 2, ZOrder::UI, 1.0, 1.0, Gosu::Color.rgb(255, 100, 100))
+	  # Remove track from the playlist
+	  minus_x_position = 108 + @description_font.text_width("[#{i + 1}] " + track.name) + 10
+	  @small_font.draw("[REMOVE -]", minus_x_position, track_y_position + 2, ZOrder::UI, 1.0, 1.0, Gosu::Color.rgb(255, 100, 100))
 	  
 	  i += 1
 	end
 	
-	# Show empty playlist message if no tracks
+	# no tracks in the playlist --> empty playlist
 	if playlist.tracks.length == 0
-	  @description_font.draw("This playlist is empty.", 108, 200, ZOrder::UI, 1.0, 1.0, Gosu::Color::GRAY)
-	  @small_font.draw("Add tracks from albums using the [+] button", 108, 230, ZOrder::UI, 1.0, 1.0, Gosu::Color::GRAY)
+	  @description_font.draw("playlist empty", 108, 200, ZOrder::UI, 1.0, 1.0, Gosu::Color::GRAY)
 	end
   end
 
   # ==================================================================================================================
-def add_track_to_playlist(track)
-	# Add to the currently selected playlist
-	if @selected_playlist < @playlists.length
-	  @playlists[@selected_playlist].add_track(track)
-	  puts("Added '#{track.name}' to playlist '#{@playlists[@selected_playlist].name}'")
-	end
-  end
-# ==================================================================================================================
-
-def select_playlist_track(mouse_x, mouse_y)
-	# Check if click is in the menu area
+  def select_playlist_track(mouse_x, mouse_y)
+	
 	if mouse_x >= MAIN_AREA_WIDTH
 	  return select_menu(mouse_x, mouse_y)
 	end
   
 	playlist = @playlists[@selected_playlist]
 	
-	# Check back to albums button
+	# back to albums at the top left of the screen 
 	if mouse_x >= 20 && mouse_x <= 20 + @description_font.text_width("← Back to Albums") &&
 	   mouse_y >= 20 && mouse_y <= 20 + @description_font.height
 	  @ScreenDisplay = ScreenDisplay::ALBUMS
 	  return
 	end
 	
-	# Check media control buttons
+	# when user click previous track button
 	if mouse_x >= 200 - @previous_button.width && mouse_x <= (200 - @previous_button.width) + @previous_button.width &&
 	   mouse_y >= 480 && mouse_y <= 480 + @previous_button.height
 	  if @selected_track > 0
 		@selected_track -= 1
 		play_playlist_track(@selected_track, playlist)
-		puts("Previous track: #{playlist.tracks[@selected_track].name}")
 	  else
 		puts("Already at first track")
 	  end
 	  return
 	end
-  
+
+  	# when user click next track buttons
 	if mouse_x >= 400 && mouse_x <= 400 + @next_button.width &&
 	   mouse_y >= 480 && mouse_y <= 480 + @next_button.height
 	  if @selected_track < playlist.tracks.length - 1
 		@selected_track += 1
 		play_playlist_track(@selected_track, playlist)
-		puts("Next track: #{playlist.tracks[@selected_track].name}")
 	  else
 		puts("Already at last track")
 	  end
 	  return
 	end
   
+	# when user click pause track buttons
 	if mouse_x >= 275 && mouse_x <= 275 + @play_button.width &&
 	   mouse_y >= 480 && mouse_y <= 480 + @play_button.height
 	  if @song
@@ -773,30 +762,56 @@ def select_playlist_track(mouse_x, mouse_y)
 	  return
 	end
 
-	  # Check track clicks
-	  playlist.tracks.each_with_index do |track, i|
-		track_y_position = (i * 45) + 180
-		track_width = @description_font.text_width("[#{i + 1}] " + track.name)
-		
-		# Check for track selection
-		if mouse_x >= 108 && mouse_x <= 108 + track_width &&
-		   mouse_y >= track_y_position && mouse_y <= track_y_position + @description_font.height
-		  @selected_track = i
-		  play_playlist_track(i, playlist)
-		  return
+	  # select track
+	  i = 0
+		while i < playlist.tracks.length
+			track = playlist.tracks[i]
+			track_y_position = (i * 45) + 180
+			track_width = @description_font.text_width("[#{i + 1}] " + track.name)
+
+			if mouse_x >= 108 && mouse_x <= 108 + track_width &&
+				mouse_y >= track_y_position && mouse_y <= track_y_position + @description_font.height
+				@selected_track = i
+				play_playlist_track(i, playlist)
+				return
+			end
+			
+			# user remove track from the playlist
+			minus_x = 108 + track_width + 10
+			minus_width = @small_font.text_width("[REMOVE -]")
+			if mouse_x >= minus_x && mouse_x <= minus_x + minus_width &&
+				mouse_y >= track_y_position && mouse_y <= track_y_position + @description_font.height
+				remove_track_from_playlist(track, playlist)
+				return
+			end
+			i += 1
 		end
-		
-		# Check for remove button
-		minus_x = 108 + track_width + 10
-		minus_width = @small_font.text_width("[-]")
-		if mouse_x >= minus_x && mouse_x <= minus_x + minus_width &&
-		   mouse_y >= track_y_position && mouse_y <= track_y_position + @description_font.height
-		  remove_track_from_playlist(track, playlist)
-		  return
-		end
+end
+	# ==================================================================================================================
+
+  def add_track_to_playlist(track)
+	# add the track that the user selected to playlist
+	if @selected_playlist < @playlists.length
+	  @playlists[@selected_playlist].add_track(track)
+	end
+  end
+
+  # ==================================================================================================================  
+def remove_track_from_playlist(track, playlist)
+	playlist.remove_track(track)
+
+	if @selected_track >= playlist.tracks.length && playlist.tracks.length > 0
+	  @selected_track = playlist.tracks.length - 1
+	elsif playlist.tracks.length == 0
+	  @selected_track = 0
+	  if @song
+		@song.stop
+		@song = nil
+		@current_track = nil
 	  end
 	end
-	# ==================================================================================================================
+  end
+# ==================================================================================================================
 
 def play_playlist_track(i, playlist)
   if @song
@@ -816,58 +831,6 @@ def play_playlist_track(i, playlist)
 end
 
 
-def remove_track_from_playlist(track, playlist)
-	playlist.remove_track(track)
-	puts("Removed '#{track.name}' from playlist '#{playlist.name}'")
-	
-	# Adjust selected track if necessary
-	if @selected_track >= playlist.tracks.length && playlist.tracks.length > 0
-	  @selected_track = playlist.tracks.length - 1
-	elsif playlist.tracks.length == 0
-	  @selected_track = 0
-	  if @song
-		@song.stop
-		@song = nil
-		@current_track = nil
-	  end
-	end
-  end
-# ==================================================================================================================
-
-def play_playlist_track(i, playlist)
-	if @song
-	  @song.stop
-	end
-	
-	track = playlist.tracks[i]
-	@current_track = track
-	
-	# Add to recently played playlist if it's not already there
-	@playlists[1].add_track(track) if @playlists.length > 1 && !@playlists[1].tracks.include?(track)
-	
-	@song = Gosu::Song.new(track.location)
-	@song.play(false)
-	
-	puts ("Now playing: #{track.name}")
-  end
-
-  # ==================================================================================================================  
-  def remove_track_from_playlist(track, playlist)
-	  playlist.remove_track(track)
-	  puts("Removed '#{track.name}' from playlist '#{playlist.name}'")
-	  
-	  # Adjust selected track if necessary
-	  if @selected_track >= playlist.tracks.length && playlist.tracks.length > 0
-		@selected_track = playlist.tracks.length - 1
-	  elsif playlist.tracks.length == 0
-		@selected_track = 0
-		if @song
-		  @song.stop
-		  @song = nil
-		  @current_track = nil
-		end
-	  end
-	end
 # ==================================================================================================================
 # !!!!!!!!!!!!!!!!!!!!!!! SORTING !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 # ==================================================================================================================
