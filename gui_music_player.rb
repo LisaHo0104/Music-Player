@@ -786,7 +786,7 @@ def draw_playlist_tracks(playlist)
 			end
 			i += 1
 		end
-end
+	end
 	# ==================================================================================================================
 
   def add_track_to_playlist(track)
@@ -799,7 +799,7 @@ end
   # ==================================================================================================================  
 def remove_track_from_playlist(track, playlist)
 	playlist.remove_track(track)
-
+	# add the track that the user selected to playlist
 	if @selected_track >= playlist.tracks.length && playlist.tracks.length > 0
 	  @selected_track = playlist.tracks.length - 1
 	elsif playlist.tracks.length == 0
@@ -812,7 +812,6 @@ def remove_track_from_playlist(track, playlist)
 	end
   end
 # ==================================================================================================================
-
 def play_playlist_track(i, playlist)
   if @song
     @song.stop
@@ -821,30 +820,28 @@ def play_playlist_track(i, playlist)
   track = playlist.tracks[i]
   @current_track = track
   
-  # Add to recently played playlist if it's not already there
-  @playlists[1].add_track(track) if @playlists.length > 1 && !@playlists[1].tracks.include?(track)
+  # if the reack has not been add to the recently played list --> add
+  if @playlists.length > 1 && !@playlists[1].tracks.include?(track)
+	@playlists[1].add_track(track)
+  end
   
   @song = Gosu::Song.new(track.location)
   @song.play(false)
-  
-  puts ("Now playing: #{track.name}")
+
 end
-
-
 # ==================================================================================================================
 # !!!!!!!!!!!!!!!!!!!!!!! SORTING !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 # ==================================================================================================================
-
 def sort_albums_by_year(sort_option)
 	case sort_option
 	when SortOption::LATEST_TO_OLDEST
-	  @albums = @albums.sort_by { |album| -album.year }  # Negative for descending order
+	  @albums = @albums.sort_by { |album| -album.year }  # latest --> oldest
 	when SortOption::OLDEST_TO_LATEST
-	  @albums = @albums.sort_by { |album| album.year }   # Positive for ascending order
+	  @albums = @albums.sort_by { |album| album.year }   # oldest --> latest
 	end
 	
 	@total_pages = (@albums.length.to_f / ALBUMS_PER_PAGE).ceil
-	@current_page = 0  # Reset to first page when sorting
+	@current_page = 0  # Reset to first page to 0
 	@sort_album_by_year = true
   end
   
@@ -854,23 +851,38 @@ def sort_albums_by_year(sort_option)
 	@total_pages = (@albums.length.to_f / ALBUMS_PER_PAGE).ceil
 	@current_page = 0
 	@sort_album_by_year = false
-	@show_sort_options = false
   end
   
 # ==================================================================================================================
-def draw_year_sorting_section(menu_x, start_y)
+def draw_year_sorting_section(x, text_y_position)
+
+	#draw text container for year sorting options
+	Gosu.draw_quad(
+		MAIN_AREA_WIDTH + 10, 320, Gosu::Color::GRAY,
+		TOTAL_WIDTH - 10, 320, Gosu::Color::GRAY,
+		TOTAL_WIDTH - 10, 470, Gosu::Color::GRAY,
+		MAIN_AREA_WIDTH + 10, 470, Gosu::Color::GRAY,
+		ZOrder::BACKGROUND
+	  )
+	
+	  Gosu.draw_quad(
+		MAIN_AREA_WIDTH + 15, 325, Gosu::Color::BLACK,
+		TOTAL_WIDTH - 15, 325, Gosu::Color::BLACK,
+		TOTAL_WIDTH - 15, 465, Gosu::Color::BLACK,
+		MAIN_AREA_WIDTH + 15, 465, Gosu::Color::BLACK,
+		ZOrder::BACKGROUND
+	  )
+
+
 	if @show_sort_options
-	  # Show sort options title
-	  @description_font.draw("Sort Options:", menu_x + 30, 340, ZOrder::UI, 1.0, 1.0, Gosu::Color::rgb(230, 240, 245))
+	  @description_font.draw("Sort Options:", MAIN_AREA_WIDTH + 30, 340, ZOrder::UI, 1.0, 1.0, Gosu::Color::rgb(230, 240, 245))
   
-	  sort_options = [
-		"Latest to Oldest",
-		"Oldest to Latest",
-	  ]
+	  sort_options = ["Latest to Oldest", "Oldest to Latest"]
   
+	  #show the first 2 options
 	  i = 0
 	  while i < sort_options.length
-		y_pos = 370 + (i * 30)
+		text_y_position = 370 + (i * 30)
 		
 		color = Gosu::Color::WHITE
 
@@ -880,34 +892,19 @@ def draw_year_sorting_section(menu_x, start_y)
 			color = Gosu::Color::WHITE
 		end
   
-		@small_font.draw("[#{i + 1}] #{sort_options[i]}", menu_x + 30, y_pos, ZOrder::UI, 1.0, 1.0, color)
+		@small_font.draw("[#{i + 1}] #{sort_options[i]}", MAIN_AREA_WIDTH + 30, text_y_position, ZOrder::UI, 1.0, 1.0, color)
 		i += 1
 	  end
   
   
 	  # Show reset option
-	  	if mouse_x >= menu_x + 30 && mouse_x <= menu_x + MENU_WIDTH - 20 &&
+	  	if mouse_x >= MAIN_AREA_WIDTH + 30 && mouse_x <= MAIN_AREA_WIDTH + MENU_WIDTH - 20 &&
 			mouse_y >= 412 && mouse_y <= 412 + 155
-			@small_font.draw("[3] Reset to Original Order", menu_x + 30, 430, ZOrder::UI, 1.0, 1.0, Gosu::Color.rgb(56, 161, 62))
+			@small_font.draw("[3] Reset to Original Order", MAIN_AREA_WIDTH + 30, 430, ZOrder::UI, 1.0, 1.0, Gosu::Color.rgb(56, 161, 62))
 			else
-			@small_font.draw("[3] Reset to Original Order", menu_x + 30, 430, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)
+			@small_font.draw("[3] Reset to Original Order", MAIN_AREA_WIDTH + 30, 430, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)
 		end
 
-		Gosu.draw_quad(
-			menu_x + 10, 320, Gosu::Color::GRAY,
-			TOTAL_WIDTH - 10, 320, Gosu::Color::GRAY,
-			TOTAL_WIDTH - 10, 470, Gosu::Color::GRAY,
-			menu_x + 10, 470, Gosu::Color::GRAY,
-			ZOrder::BACKGROUND
-		  )
-		
-		  Gosu.draw_quad(
-			menu_x + 15, 325, Gosu::Color::BLACK,
-			TOTAL_WIDTH - 15, 325, Gosu::Color::BLACK,
-			TOTAL_WIDTH - 15, 465, Gosu::Color::BLACK,
-			menu_x + 15, 465, Gosu::Color::BLACK,
-			ZOrder::BACKGROUND
-		  )
 	end
 end
 
@@ -926,7 +923,7 @@ end
 # ==================================================================================================================
   # Takes a track index and an album and plays the track from the album
   def playTrack(i, album)
-    # Stop current song if one is playing
+    # if user click on another song, stop the currect song
     if @song
       @song.stop
     end
@@ -934,23 +931,20 @@ end
     track = album.tracks[i]
     @current_track = track
     
-    # Add to recently played playlist
+    # add the recently played track to the recently played playlist
     @playlists[1].add_track(track) if @playlists.length > 1
     
-    # Load and play the new track
+    # Load + play a track
     @song = Gosu::Song.new(track.location)
     @song.play(false)
-    
-    puts ("Now playing: #{track.name}")
   end
 
 # Draw a coloured background using TOP_COLOR and BOTTOM_COLOR
 	def draw_background
-        # Main area background
         Gosu.draw_quad(0, 0, TOP_COLOR, MAIN_AREA_WIDTH, 0, TOP_COLOR, MAIN_AREA_WIDTH, 800, BOTTOM_COLOR, 0, 800, BOTTOM_COLOR, ZOrder::BACKGROUND)
 	end
 
- # Draws the album images and the track list for the selected album
+ # Call the draw background + menu functions, draw album images and the track list for the selected album
  def draw
 	draw_background()
 	draw_menu()
@@ -964,8 +958,8 @@ end
 	  draw_playlist_tracks(@playlists[@selected_playlist])
 	end
 	
-	# Debug info
-	@info_font.draw("mouse_y: #{mouse_y}", 20, 760, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)		
+	@info_font.draw("mouse_y: #{mouse_y}", 20, 760, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)
+	@info_font.draw("mouse_x: #{mouse_x}", 20, 765, ZOrder::UI, 1.0, 1.0, Gosu::Color::WHITE)		
   end
   
 
@@ -973,7 +967,7 @@ end
         true
     end
 
-	# Handle mouse clicks
+	# when user click
 	def button_down(id)
 		case id
 		when Gosu::MsLeft
@@ -985,15 +979,22 @@ end
 		  when ScreenDisplay::PLAYLIST_TRACKS
 			select_playlist_track(mouse_x, mouse_y)
 		  end
-	when Gosu::KbLeft  # Left arrow for previous page
+
+	# CLick left arrow to go to the previous album page
+	when Gosu::KbLeft
 		if @ScreenDisplay == ScreenDisplay::ALBUMS && @current_page > 0
 			@current_page -= 1
 		end
-	when Gosu::KbRight  # Right arrow for next page
+
+
+	# CLick right arrow to go to the next album page
+	when Gosu::KbRight  
 		if @ScreenDisplay == ScreenDisplay::ALBUMS && @current_page < @total_pages - 1
 			@current_page += 1
 		end
-	when Gosu::KbSpace  # Space to pause/resume
+	
+	# CLick space to pause and resume back to the song
+	when Gosu::KbSpace 
 		if @song
 			if @song.playing?
 				@song.pause
@@ -1001,17 +1002,13 @@ end
 				@song.play
 			end
 		end
-	when Gosu::KbEscape  # Escape to go back to albums from tracks
+	
+	# CLick ESC to go from track to main album page
+	when Gosu::KbEscape  
 		if @ScreenDisplay == ScreenDisplay::TRACKS
 			@ScreenDisplay = ScreenDisplay::ALBUMS
 		end
-	when Gosu::KbS  # S key to toggle sort by year
-		@sort_album_by_year = !@sort_album_by_year
-		@selected_menu_option = MenuOption::SORT_BY_YEAR
-		sort_albums_by_year
 	end
 end
 end
-
-# Show is a method that loops through update and draw
 MusicPlayerMain.new.show if __FILE__ == $0
